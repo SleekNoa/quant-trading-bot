@@ -413,7 +413,7 @@ def page_strategies():
     from backtesting.backtester import backtest_all_strategies
 
     with st.spinner("Running backtests..."):
-        df = cached_get_data(_symbol=symbol)
+        df = cached_get_data(symbol=symbol)
         if df is None:
             st.warning("No data available. Check API keys.")
             return
@@ -488,7 +488,7 @@ def page_risk():
         symbol = "NVDA"
 
     with st.spinner("Computing risk metrics..."):
-        result = cached_run_pipeline(_symbol=symbol)
+        result = cached_run_pipeline(symbol=symbol)
         if result is None:
             st.warning("No data available.")
             return
@@ -615,7 +615,7 @@ def page_backtesting():
                 from strategies.strategy_engine import generate_causal_signals
                 from config.settings import ADX_THRESHOLD
 
-                df = cached_get_data(_symbol=symbol)
+                df = cached_get_data(symbol=symbol)
                 if df is None:
                     st.warning("No data.")
                     return
@@ -674,7 +674,7 @@ def page_backtesting():
             from features.indicators import prepare_indicators
             from config.settings import INITIAL_CAPITAL
 
-            df = cached_get_data(_symbol=symbol)
+            df = cached_get_data(symbol=symbol)
             if df is not None:
                 df = df[df["close"].notna()]
                 df = prepare_indicators(df)
