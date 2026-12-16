@@ -349,33 +349,40 @@ def page_dashboard():
     # ── Multi-Ticker Comparison Table ──
     st.markdown("---")
     summary_rows = []
+    valid_tickers = []
     for symbol in st.session_state.watchlist:
         with st.spinner(f"Loading {symbol}..."):
-            result = cached_run_pipeline(symbol=symbol)
-            if result:
-                # Add confidence level based on probability
-                buy_prob = result['probs'].get('buy_3d_pct', 50)
-                sell_prob = result['probs'].get('sell_3d_pct', 50)
-                confidence = max(buy_prob, sell_prob)
-                if confidence >= 80:
-                    confidence_label = "Very Strong"
-                elif confidence >= 65:
-                    confidence_label = "Strong"
-                elif confidence >= 55:
-                    confidence_label = "Moderate"
-                else:
-                    confidence_label = "Weak"
+            try:
+                result = cached_run_pipeline(symbol=symbol)
+                if result:
+                    valid_tickers.append(symbol)
+                    # Add confidence level based on probability
+                    buy_prob = result['probs'].get('buy_3d_pct', 50)
+                    sell_prob = result['probs'].get('sell_3d_pct', 50)
+                    confidence = max(buy_prob, sell_prob)
+                    if confidence >= 80:
+                        confidence_label = "Very Strong"
+                    elif confidence >= 65:
+                        confidence_label = "Strong"
+                    elif confidence >= 55:
+                        confidence_label = "Moderate"
+                    else:
+                        confidence_label = "Weak"
 
-                summary_rows.append({
-                    "Ticker": symbol,
-                    "Price": f"${result['price']:.2f}",
-                    "Decision": result["decision"],
-                    "Score": f"{result['weighted_score']:+.2f}",
-                    "Regime": result["regime"].upper(),
-                    "P(up, next bar)": f"{result['probs'].get('buy_3d_pct', 0):.1f}%",
-                    "Confidence": confidence_label,
-                    "VaR": f"{result['var']*100:.2f}%",
-                })
+                    summary_rows.append({
+                        "Ticker": symbol,
+                        "Price": f"${result['price']:.2f}",
+                        "Decision": result["decision"],
+                        "Score": f"{result['weighted_score']:+.2f}",
+                        "Regime": result["regime"].upper(),
+                        "P(up, next bar)": f"{result['probs'].get('buy_3d_pct', 0):.1f}%",
+                        "Confidence": confidence_label,
+                        "VaR": f"{result['var']*100:.2f}%",
+                    })
+            except Exception as e:
+                st.warning(f"Could not load data for {symbol}")
+    # Update watchlist to only valid tickers
+    st.session_state.watchlist = valid_tickers
     if summary_rows:
         summary_df = pd.DataFrame(summary_rows)
         # Sort by weighted score (best opportunities first)
