@@ -45,9 +45,10 @@ try:
     from alpaca.trading.requests import (
         MarketOrderRequest, LimitOrderRequest,
         StopLossRequest, TakeProfitRequest,
-        GetOrdersRequest,
+        GetOrdersRequest, GetOrderByIdRequest,
     )
     from alpaca.trading.enums import OrderSide, TimeInForce, QueryOrderStatus
+    from alpaca.trading.enums import OrderClass
     ALPACA_PY_AVAILABLE = True
 except ImportError:
     try:
@@ -59,6 +60,80 @@ except ImportError:
         logger.error("[broker] No Alpaca SDK found. Install: pip install alpaca-py")
 
 PAPER_BASE_URL = "https://paper-api.alpaca.markets"
+
+
+class BrokerStateError(RuntimeError):
+    """Broker account, position, or activity state could not be confirmed."""
+
+
+class BrokerOrderError(RuntimeError):
+    """An order was rejected locally or its submission state is uncertain."""
+
+    def __init__(self, state: str, message: str):
+        super().__init__(message)
+        self.state = state
+
+
+def _http_status(exc: Exception):
+    response = getattr(exc, "response", None)
+    status = getattr(exc, "status_code", None) or getattr(response, "status_code", None)
+    try:
+        return int(status) if status is not None else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _order_state(order) -> str:
+    status = str(getattr(order, "status", "unknown")).lower().split(".")[-1]
+    return {
+        "new": "accepted",
+        "accepted": "accepted",
+        "accepted_for_bidding": "accepted",
+        "pending_new": "accepted",
+        "partially_filled": "partially_filled",
+        "filled": "filled",
+        "rejected": "rejected",
+        "canceled": "canceled",
+        "cancelled": "canceled",
+        "expired": "expired",
+    }.get(status, "unknown")
+
+
+def _order_result(order, symbol: str, side: str, qty: int) -> dict:
+    order_id = getattr(order, "id", None)
+    if order_id is None:
+        raise BrokerOrderError("unknown", "Broker response did not include an order id")
+    legs = getattr(order, "legs", None) or []
+    protective_legs = [
+        {
+            "order_id": str(getattr(leg, "id", "")),
+            "status": str(getattr(leg, "status", "unknown")).lower().split(".")[-1],
+            "type": str(getattr(leg, "type", "unknown")).lower().split(".")[-1],
+            "side": str(getattr(leg, "side", "unknown")).lower().split(".")[-1],
+            "qty": float(getattr(leg, "qty", 0) or 0),
+        }
+        for leg in legs
+    ]
+    order_class = str(getattr(order, "order_class", "simple")).lower().split(".")[-1]
+    expected_legs = 2 if order_class == "bracket" else 1 if order_class == "oto" else 0
+    return {
+        "order_id": str(order_id),
+        "symbol": symbol,
+        "side": side,
+        "qty": int(qty),
+        "submission_state": "submitted",
+        "status": _order_state(order),
+        "broker_status": str(getattr(order, "status", "unknown")).lower().split(".")[-1],
+        "filled_qty": float(getattr(order, "filled_qty", 0) or 0),
+        "filled_avg_price": (
+            float(order.filled_avg_price)
+            if getattr(order, "filled_avg_price", None) is not None
+            else None
+        ),
+        "legs": protective_legs,
+        "order_class": order_class,
+        "protective_orders_verified": len(protective_legs) >= expected_legs,
+    }
 
 
 def _get_ssl_context():
@@ -94,10 +169,12 @@ def get_account() -> dict | None:
     try:
         acct = client.get_account()
         return {
+            "account_id":      str(acct.id),
             "cash":            float(acct.cash),
             "portfolio_value": float(acct.portfolio_value),
             "buying_power":    float(acct.buying_power),
             "equity":          float(acct.equity),
+            "last_equity":     float(acct.last_equity),
         }
     except Exception as e:
         logger.error(f"[broker] get_account failed: {e}")
@@ -105,200 +182,271 @@ def get_account() -> dict | None:
 
 
 def get_position(symbol: str) -> dict | None:
+    """Return a position, None only for an explicit broker 404, else fail closed."""
     client = _get_client()
     if client is None:
-        return None
+        raise BrokerStateError("Broker client is unavailable; position is unknown")
     try:
         if ALPACA_PY_AVAILABLE:
             pos = client.get_open_position(symbol)
         else:
             pos = client.get_position(symbol)
         return {
-            "qty":             int(float(pos.qty)),
+            "qty": int(float(pos.qty)),
             "avg_entry_price": float(pos.avg_entry_price),
-            "market_value":    float(pos.market_value),
-            "unrealized_pl":   float(pos.unrealized_pl),
+            "market_value": float(pos.market_value),
+            "unrealized_pl": float(pos.unrealized_pl),
         }
-    except Exception:
-        return None
+    except Exception as exc:
+        if _http_status(exc) == 404:
+            return None
+        logger.error("[broker] Position lookup failed; state is unknown (%s)", type(exc).__name__)
+        raise BrokerStateError("Position lookup failed; broker state is unknown") from exc
 
 
-def buy(symbol: str, qty: int, stop_loss_price: float = None) -> dict | None:
-    """
-    Submit a market BUY order with optional stop-loss bracket.
-    Guards: skips if qty <= 0 or an open position already exists.
-    """
+def buy(
+    symbol: str,
+    qty: int,
+    stop_loss_price: float = None,
+    take_profit_price: float = None,
+    authorization=None,
+) -> dict | None:
+    """Submit a paper market BUY with an explicit Alpaca advanced order when protected."""
+    from application.execution_policy import validate_paper_order_authorization
+    if not validate_paper_order_authorization(authorization, "entry", symbol):
+        raise BrokerOrderError("not_authorized", "Paper entry lacks execution-policy authorization")
     if qty <= 0:
-        logger.warning(f"[broker] Skipping BUY — qty={qty} invalid")
+        logger.warning("[broker] Skipping BUY because quantity is invalid")
         return None
+
+    if USE_STOP_LOSS and stop_loss_price is None:
+        raise BrokerOrderError("not_submitted", "Stop-loss is enabled but no stop price was supplied")
+    if USE_TAKE_PROFIT and take_profit_price is None:
+        raise BrokerOrderError("not_submitted", "Take-profit is enabled but no target price was supplied")
+    if USE_STOP_LOSS and float(stop_loss_price) <= 0:
+        raise BrokerOrderError("not_submitted", "Stop-loss price must be positive")
+    if USE_TAKE_PROFIT and float(take_profit_price) <= 0:
+        raise BrokerOrderError("not_submitted", "Take-profit price must be positive")
+    if USE_STOP_LOSS and USE_TAKE_PROFIT and float(take_profit_price) <= float(stop_loss_price):
+        raise BrokerOrderError("not_submitted", "Bracket target must exceed the stop price")
 
     existing = get_position(symbol)
-    if existing and existing["qty"] > 0:
-        logger.warning(
-            f"[broker] Skipping BUY — already holding {existing['qty']}x {symbol}."
-        )
+    if existing is not None and existing["qty"] != 0:
+        logger.warning("[broker] Skipping BUY because a nonzero position already exists")
         return None
 
     client = _get_client()
     if client is None:
-        return None
+        raise BrokerOrderError("unknown", "Broker client is unavailable; order state is unknown")
 
     try:
+        has_stop = USE_STOP_LOSS and stop_loss_price is not None
+        has_target = USE_TAKE_PROFIT and take_profit_price is not None
         if ALPACA_PY_AVAILABLE:
-            order_data = MarketOrderRequest(
-                symbol=symbol,
-                qty=qty,
-                side=OrderSide.BUY,
-                time_in_force=TimeInForce.GTC,
-            )
-            if USE_STOP_LOSS and stop_loss_price:
-                order_data.stop_loss = StopLossRequest(
-                    stop_price=round(stop_loss_price, 2)
+            order_kwargs = {
+                "symbol": symbol,
+                "qty": qty,
+                "side": OrderSide.BUY,
+                "time_in_force": TimeInForce.DAY,
+            }
+            if has_stop and has_target:
+                order_kwargs["order_class"] = OrderClass.BRACKET
+            elif has_stop or has_target:
+                order_kwargs["order_class"] = OrderClass.OTO
+            if has_stop:
+                order_kwargs["stop_loss"] = StopLossRequest(
+                    stop_price=round(float(stop_loss_price), 2)
                 )
-            order = client.submit_order(order_data)
-            order_id = order.id
+            if has_target:
+                order_kwargs["take_profit"] = TakeProfitRequest(
+                    limit_price=round(float(take_profit_price), 2)
+                )
+            order = client.submit_order(MarketOrderRequest(**order_kwargs))
         else:
-            kwargs = dict(symbol=symbol, qty=qty, side="buy",
-                          type="market", time_in_force="gtc")
-            if USE_STOP_LOSS and stop_loss_price:
-                kwargs["order_class"] = "bracket"
-                kwargs["stop_loss"]   = {"stop_price": round(stop_loss_price, 2)}
-            order = client.submit_order(**kwargs)
-            order_id = order.id
+            order_kwargs = {
+                "symbol": symbol,
+                "qty": qty,
+                "side": "buy",
+                "type": "market",
+                "time_in_force": "day",
+            }
+            if has_stop and has_target:
+                order_kwargs["order_class"] = "bracket"
+            elif has_stop or has_target:
+                order_kwargs["order_class"] = "oto"
+            if has_stop:
+                order_kwargs["stop_loss"] = {"stop_price": round(float(stop_loss_price), 2)}
+            if has_target:
+                order_kwargs["take_profit"] = {"limit_price": round(float(take_profit_price), 2)}
+            order = client.submit_order(**order_kwargs)
+        result = _order_result(order, symbol, "buy", qty)
+        logger.info(
+            "[broker] BUY submitted; state=%s, broker_status=%s, order_id=%s",
+            result["status"], result["broker_status"], result["order_id"],
+        )
+        return result
+    except BrokerOrderError:
+        raise
+    except Exception as exc:
+        status = _http_status(exc)
+        state = "rejected" if status is not None and 400 <= int(status) < 500 else "unknown"
+        logger.error("[broker] BUY order state=%s (%s)", state, type(exc).__name__)
+        raise BrokerOrderError(
+            state,
+            "BUY order was rejected by the broker" if state == "rejected"
+            else "BUY submission outcome is unknown; reconcile before retrying",
+        ) from exc
 
-        stop_note = (f" | stop-loss @ ${stop_loss_price:.2f}"
-                     if (USE_STOP_LOSS and stop_loss_price) else "")
-        logger.info(f"[broker] BUY  {qty}x {symbol}  submitted{stop_note}  · id: {order_id}")
-        return {"order_id": str(order_id), "qty": qty, "symbol": symbol, "side": "buy"}
 
-    except Exception as e:
-        logger.error(f"[broker] BUY failed: {e}")
-        return None
-
-
-def sell(symbol: str, qty: int = None) -> dict | None:
-    """
-    Submit a market SELL order.
-    If qty is None, sells the entire current position.
-    """
+def sell(symbol: str, qty: int = None, authorization=None) -> dict | None:
+    """Submit a paper market SELL; unknown position state blocks implicit sizing."""
+    from application.execution_policy import validate_paper_order_authorization
+    if not validate_paper_order_authorization(authorization, "exit", symbol):
+        raise BrokerOrderError("not_authorized", "Paper exit lacks execution-policy authorization")
     client = _get_client()
     if client is None:
-        return None
+        raise BrokerOrderError("unknown", "Broker client is unavailable; order state is unknown")
 
+    position = get_position(symbol)
+    if position is None or position["qty"] <= 0:
+        logger.warning("[broker] Skipping SELL because no long position exists")
+        return None
     if qty is None:
-        position = get_position(symbol)
-        if position is None or position["qty"] <= 0:
-            logger.warning(f"[broker] Skipping SELL — no open position in {symbol}")
-            return None
         qty = position["qty"]
-        logger.info(f"[broker] Selling full position: {qty}x {symbol}")
-
     if qty <= 0:
-        logger.warning(f"[broker] Skipping SELL — qty={qty} invalid")
+        logger.warning("[broker] Skipping SELL because quantity is invalid")
         return None
+    if qty > position["qty"]:
+        raise BrokerOrderError("not_submitted", "SELL quantity exceeds the confirmed long position")
 
     try:
         if ALPACA_PY_AVAILABLE:
-            order_data = MarketOrderRequest(
+            order = client.submit_order(MarketOrderRequest(
                 symbol=symbol,
                 qty=qty,
-                side=OrderSide.SELL,          # Bug 3 fix: was OrderSide.BUY
-                time_in_force=TimeInForce.GTC,
-            )
-            order = client.submit_order(order_data)
-            order_id = order.id
+                side=OrderSide.SELL,
+                time_in_force=TimeInForce.DAY,
+            ))
         else:
             order = client.submit_order(
-                symbol=symbol, qty=qty, side="sell",
-                type="market", time_in_force="gtc"
+                symbol=symbol,
+                qty=qty,
+                side="sell",
+                type="market",
+                time_in_force="day",
             )
-            order_id = order.id
+        result = _order_result(order, symbol, "sell", qty)
+        logger.info(
+            "[broker] SELL submitted; state=%s, broker_status=%s, order_id=%s",
+            result["status"], result["broker_status"], result["order_id"],
+        )
+        return result
+    except BrokerOrderError:
+        raise
+    except Exception as exc:
+        status = _http_status(exc)
+        state = "rejected" if status is not None and 400 <= int(status) < 500 else "unknown"
+        logger.error("[broker] SELL order state=%s (%s)", state, type(exc).__name__)
+        raise BrokerOrderError(
+            state,
+            "SELL order was rejected by the broker" if state == "rejected"
+            else "SELL submission outcome is unknown; reconcile before retrying",
+        ) from exc
 
-        logger.info(f"[broker] SELL {qty}x {symbol}  submitted  · id: {order_id}")
-        return {"order_id": str(order_id), "qty": qty, "symbol": symbol, "side": "sell"}
 
-    except Exception as e:
-        logger.error(f"[broker] SELL failed: {e}")
-        return None
+def get_order_status(order_id: str) -> dict:
+    """Fetch current order state; a failed lookup is never treated as unfilled."""
+    client = _get_client()
+    if client is None:
+        raise BrokerStateError("Broker client is unavailable; order state is unknown")
+    try:
+        order = (
+            client.get_order_by_id(order_id, filter=GetOrderByIdRequest(nested=True))
+            if ALPACA_PY_AVAILABLE
+            else client.get_order(order_id)
+        )
+        result = _order_result(
+            order,
+            str(getattr(order, "symbol", "")),
+            str(getattr(order, "side", "")).lower().split(".")[-1],
+            int(float(getattr(order, "qty", 0) or 0)),
+        )
+        result["submission_state"] = "reconciled"
+        return result
+    except Exception as exc:
+        logger.error("[broker] Order reconciliation failed; state is unknown (%s)", type(exc).__name__)
+        raise BrokerStateError("Order reconciliation failed; broker state is unknown") from exc
 
 
 def get_today_activity(symbol: str) -> dict:
-    """
-    Return today's fill activity and pending orders for symbol.
-    bought_qty reflects FILLED buy orders today — not held position qty.
-    """
+    """Return today's fills and open orders, or raise if any broker state is unknown."""
     result = {
-        "bought_qty":         0,
-        "sold_qty":           0,
-        "net_qty":            0,
-        "pending_buy_count":  0,
+        "bought_qty": 0,
+        "sold_qty": 0,
+        "net_qty": 0,
+        "pending_buy_count": 0,
         "pending_sell_count": 0,
-        "has_open_position":  False,
+        "has_open_position": False,
     }
-
-    # Open position flag — for reference only, does NOT set bought_qty
-    position     = get_position(symbol)
-    has_position = position is not None and position["qty"] > 0
-    result["has_open_position"] = has_position
-
     client = _get_client()
     if client is None:
-        logger.warning("[broker] get_today_activity: no client")
-        return result
+        raise BrokerStateError("Broker client is unavailable; activity is unknown")
 
     try:
+        position = get_position(symbol)
+        result["has_open_position"] = position is not None and position["qty"] > 0
         if ALPACA_PY_AVAILABLE:
-            import datetime, pytz
-            tz    = pytz.timezone("America/New_York")
-            now   = datetime.datetime.now(tz)
+            from datetime import datetime, time
+            from zoneinfo import ZoneInfo
+            now = datetime.now(ZoneInfo("America/New_York"))
+            start = datetime.combine(now.date(), time.min, tzinfo=now.tzinfo)
+            end = datetime.combine(now.date(), time.max, tzinfo=now.tzinfo)
+            open_orders = client.get_orders(GetOrdersRequest(
+                status="open", after=start, until=end, limit=500,
+            ))
+            closed_orders = client.get_orders(GetOrdersRequest(
+                status="closed", after=start, until=end, limit=500,
+            ))
+        else:
+            import datetime
+            now = datetime.datetime.now(datetime.timezone.utc)
             start = now.replace(hour=0, minute=0, second=0, microsecond=0)
-            end   = now.replace(hour=23, minute=59, second=59, microsecond=0)
-
-            logger.info(f"[broker] Scanning open orders for {symbol} ({start.date()})")
-
-            # ── Pending orders ────────────────────────────────────────────────
-            open_req = GetOrdersRequest(
-                status="open",
-                after=start.isoformat(),
-                until=end.isoformat(),
-                limit=500,
+            end = now.replace(hour=23, minute=59, second=59, microsecond=0)
+            open_orders = client.list_orders(
+                status="open", after=start.isoformat(), until=end.isoformat(), limit=500,
             )
-            all_open = client.get_orders(open_req)
-            logger.info(f"[broker] Open orders returned: {len(all_open)}")
-
-            for o in all_open:
-                if str(o.symbol) != symbol:
-                    continue
-                side = str(o.side).lower()
-                if "buy"  in side: result["pending_buy_count"]  += 1
-                if "sell" in side: result["pending_sell_count"] += 1
-
-            # ── Today's filled orders (source of truth for bought_qty) ────────
-            filled_req = GetOrdersRequest(
-                status="closed",
-                after=start.isoformat(),
-                until=end.isoformat(),
-                limit=500,
+            closed_orders = client.list_orders(
+                status="closed", after=start.isoformat(), until=end.isoformat(), limit=500,
             )
-            all_filled = client.get_orders(filled_req)
 
-            for o in all_filled:
-                if str(o.symbol) != symbol:
-                    continue
-                side = str(o.side).lower()
-                qty  = int(float(o.filled_qty or 0))
-                if "buy"  in side: result["bought_qty"] += qty
-                if "sell" in side: result["sold_qty"]   += qty
+        for order in open_orders:
+            if str(order.symbol) != symbol:
+                continue
+            side = str(order.side).lower()
+            if "buy" in side:
+                result["pending_buy_count"] += 1
+            if "sell" in side:
+                result["pending_sell_count"] += 1
+
+        for order in closed_orders:
+            if str(order.symbol) != symbol:
+                continue
+            side = str(order.side).lower()
+            filled_qty = int(float(order.filled_qty or 0))
+            if "buy" in side:
+                result["bought_qty"] += filled_qty
+            if "sell" in side:
+                result["sold_qty"] += filled_qty
 
         result["net_qty"] = result["bought_qty"] - result["sold_qty"]
-        logger.info(f"[broker] Activity for {symbol}: {result}")
+        return result
+    except BrokerStateError:
+        raise
+    except Exception as exc:
+        logger.error("[broker] Activity query failed; state is unknown (%s)", type(exc).__name__)
+        raise BrokerStateError("Activity query failed; broker state is unknown") from exc
 
-    except Exception as e:
-        logger.error(f"[broker] get_today_activity scan failed: {e}", exc_info=True)
 
-    return result
-
-
-def close_position(symbol: str) -> dict | None:
+def close_position(symbol: str, authorization=None) -> dict | None:
     """Convenience: close entire position immediately."""
-    return sell(symbol, qty=None)
+    return sell(symbol, qty=None, authorization=authorization)

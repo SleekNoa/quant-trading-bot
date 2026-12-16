@@ -9,12 +9,16 @@ and returns the exact dict shape expected by print_backtest_header().
 import numpy as np
 import pandas as pd
 from config.settings import INITIAL_CAPITAL
-from risk.risk_manager import full_position_size
+from risk.risk_manager import calculate_position_size, full_position_size
 from utils.logger import logger, trade_logger, reset_trade_logger
 
 
 
-def _run_single_backtest(df_with_signals: pd.DataFrame, log_trades: bool = True) -> dict | None:
+def _run_single_backtest(
+    df_with_signals: pd.DataFrame,
+    log_trades: bool = True,
+    sizing_history: pd.DataFrame | None = None,
+) -> dict | None:
     """Run a single backtest on a df that already has signal/crossover columns."""
     if "crossover" not in df_with_signals.columns:
         return None
@@ -24,6 +28,7 @@ def _run_single_backtest(df_with_signals: pd.DataFrame, log_trades: bool = True)
         USE_TRAILING_STOP, TRAILING_STOP_PCT,
         USE_TIME_EXIT, EXIT_MAX_HOLD_DAYS,
         USE_STOP_LOSS, STOP_LOSS_PCT,
+        BACKTEST_SLIPPAGE_BPS, BACKTEST_COMMISSION_BPS,
     )
 
     df = df_with_signals.copy()  # avoid mutating input
@@ -34,12 +39,22 @@ def _run_single_backtest(df_with_signals: pd.DataFrame, log_trades: bool = True)
     position = None          # dict when open: {'shares': float, 'entry_price': float, 'entry_date': pd.Timestamp, 'peak_price': float}
     trades = []
     daily_values = []
+    buy_cost_rate = (BACKTEST_SLIPPAGE_BPS + BACKTEST_COMMISSION_BPS) / 10_000.0
+    sell_cost_rate = (BACKTEST_SLIPPAGE_BPS + BACKTEST_COMMISSION_BPS) / 10_000.0
 
     for i in range(len(df)):
         row = df.iloc[i]
-        price = float(row["close"])
+        close_price = float(row["close"])
+        # Signals are formed at a bar close and may only be executed on a
+        # subsequent bar. Use that next bar's open when available.
+        execution_price = float(row.get("open", close_price))
         date = row.name if isinstance(row.name, pd.Timestamp) else df.index[i]  # fallback
-        crossover = int(row["crossover"])
+        if "execution_signal" in df.columns:
+            crossover = int(row["execution_signal"])
+        else:
+            crossover = int(df["crossover"].iloc[i - 1]) if i > 0 else 0
+        price = close_price
+        closed_at_close = False
 
         # Check exits if position open
         if position is not None:
@@ -51,23 +66,23 @@ def _run_single_backtest(df_with_signals: pd.DataFrame, log_trades: bool = True)
             # Update running peak
             position["peak_price"] = max(position["peak_price"], price)
 
-            exit_reason = None
+            exit_reason = "strategy_signal" if crossover == -1 else None
 
             # Priority: SL > Time > Trailing > TP
-            if USE_STOP_LOSS and pnl_pct <= -STOP_LOSS_PCT * 100:
+            if exit_reason is None and USE_STOP_LOSS and pnl_pct <= -STOP_LOSS_PCT * 100:
                 exit_reason = f"stop_loss ({pnl_pct:.2f}%)"
                 # logger.warning(
                 #     f"SL triggered with pnl_pct = {pnl_pct:+.2f}%  (should only happen <= {STOP_LOSS_PCT * 100:+.2f}%)")
 
-            elif USE_TIME_EXIT and days_held >= EXIT_MAX_HOLD_DAYS:
+            elif exit_reason is None and USE_TIME_EXIT and days_held >= EXIT_MAX_HOLD_DAYS:
                 exit_reason = f"time_exit ({days_held} days held)"
 
-            elif USE_TRAILING_STOP and pnl_pct > 2:
+            elif exit_reason is None and USE_TRAILING_STOP and pnl_pct > 2:
                 dd_from_peak = (price - position["peak_price"]) / position["peak_price"] * 100
                 if dd_from_peak <= -TRAILING_STOP_PCT * 100:
                     exit_reason = f"trailing_stop (dd {dd_from_peak:.2f}% from peak {position['peak_price']:.2f})"
 
-            elif USE_TAKE_PROFIT and pnl_pct >= TAKE_PROFIT_PCT * 100:
+            elif exit_reason is None and USE_TAKE_PROFIT and pnl_pct >= TAKE_PROFIT_PCT * 100:
                 exit_reason = f"take_profit ({pnl_pct:.2f}%)"
 
             # elif USE_TRAILING_STOP and pnl_pct > 2:
@@ -75,13 +90,17 @@ def _run_single_backtest(df_with_signals: pd.DataFrame, log_trades: bool = True)
             #     if dd_from_peak <= -TRAILING_STOP_PCT * 100:
             #         exit_reason = f"trailing_stop (dd {dd_from_peak:.2f}% from peak {position['peak_price']:.2f})"
             if exit_reason:
-                proceeds = position["shares"] * price
+                exit_at_open = exit_reason == "strategy_signal"
+                exit_reference = execution_price if exit_at_open else price
+                exit_fill = exit_reference * (1.0 - sell_cost_rate)
+                proceeds = position["shares"] * exit_fill
                 pnl_dollar = proceeds - (position["shares"] * entry_price)
+                pnl_pct = (exit_fill - entry_price) / entry_price * 100
                 cash += proceeds
 
                 trades.append({
                     "type": "SELL",
-                    "price": price,
+                    "price": exit_fill,
                     "shares": position["shares"],
                     "pnl": pnl_dollar,
                     "pnl_pct": pnl_pct,
@@ -101,10 +120,17 @@ def _run_single_backtest(df_with_signals: pd.DataFrame, log_trades: bool = True)
                     )
 
                 position = None
+                closed_at_close = not exit_at_open
 
         # --- 2. New entry only if flat ---
-        if position is None and crossover == 1 and cash > 100:  # buffer
-            shares = full_position_size(cash, price)
+        if position is None and not closed_at_close and crossover == 1 and cash > 100:  # buffer
+            price = execution_price * (1.0 + buy_cost_rate)
+            # Size using only history available at the signal close. This
+            # applies the live risk sizing rules instead of investing all cash.
+            available_history = df.iloc[:i]
+            if sizing_history is not None and not sizing_history.empty:
+                available_history = pd.concat([sizing_history, available_history])
+            shares = calculate_position_size(cash, price, available_history)
             if shares > 0:
                 cost = shares * price
                 cash -= cost
@@ -123,12 +149,12 @@ def _run_single_backtest(df_with_signals: pd.DataFrame, log_trades: bool = True)
                 })
 
         # End-of-bar equity
-        equity = cash + (position["shares"] * price if position else 0)
+        equity = cash + (position["shares"] * close_price if position else 0)
         daily_values.append(equity)
 
     # --- Force close open position at end ---
     if position is not None:
-        price = float(df["close"].iloc[-1])
+        price = float(df["close"].iloc[-1]) * (1.0 - sell_cost_rate)
         proceeds = position["shares"] * price
         pnl_dollar = proceeds - (position["shares"] * position["entry_price"])
         cash += proceeds
@@ -142,6 +168,8 @@ def _run_single_backtest(df_with_signals: pd.DataFrame, log_trades: bool = True)
             "exit_reason": "data_end",
             "days_held": len(df) - position["entry_idx"]
         })
+        if daily_values:
+            daily_values[-1] = cash
 
     # --- Metrics (adapted from your original) ---
     final_value = cash
@@ -184,6 +212,10 @@ def _run_single_backtest(df_with_signals: pd.DataFrame, log_trades: bool = True)
         "avg_trade_pct": avg_trade_pct,
         "final_value": round(final_value, 2),
         "trade_returns": trade_pcts,
+        "cost_model": {
+            "slippage_bps_per_side": float(BACKTEST_SLIPPAGE_BPS),
+            "commission_bps_per_side": float(BACKTEST_COMMISSION_BPS),
+        },
         "trades": trades,  # now includes exit_reason, days_held - useful for analysis
     }
 
@@ -488,13 +520,19 @@ def backtest_engine(
     symbol: str = None,
     log_info: bool = True,
     log_trades: bool = True,
+    sizing_history: pd.DataFrame | None = None,
 ) -> dict:
     """Main entry point called from main.py (phase 5)."""
-    # Check if df already has crossover column (from multi-ticker scan)
-    # or if it's raw data that needs signal generation
-    if df is not None and "crossover" in df.columns:
-        # Pre-computed signals DataFrame - run single backtest directly
-        bt_result = _run_single_backtest(df, log_trades=log_trades)
+    # A walk-forward fold explicitly carries an execution_signal column.
+    # Indicator-prepared market data may also have a crossover column (often
+    # MACD's), but that must not bypass the per-strategy research comparison.
+    if df is not None and "crossover" in df.columns and "execution_signal" in df.columns:
+        # Precomputed chronological signals for this out-of-sample fold.
+        bt_result = _run_single_backtest(
+            df,
+            log_trades=log_trades,
+            sizing_history=sizing_history,
+        )
         if bt_result:
             return {
                 "return_pct": bt_result.get("return_pct", 0),

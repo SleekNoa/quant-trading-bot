@@ -13,6 +13,10 @@ def test_imports():
     """Test that all core modules can be imported."""
     modules = [
         "config.settings",
+        "config.runtime",
+        "features.indicators",
+        "application.market_analysis",
+        "application.execution_policy",
         "data.market_data",
         "data.multi_ticker",
         "strategies.strategy_engine",

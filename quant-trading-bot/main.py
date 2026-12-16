@@ -5,7 +5,7 @@ Run:
     python main.py
 
 Pipeline (7 phases):
-    1. Market data          (yfinance / simulated fallback)
+    1. Market data          (yfinance, or explicitly selected simulation)
     2. Indicator prep       (MACD, RSI, BB, Stoch, ADX, OBV columns)
     3. Regime detection     (trending vs ranging — drives engine weights)
     4. Strategy engine      (6 plugins vote: MACD, RSI, BB, Stoch, SMA, DC)
@@ -44,6 +44,7 @@ Monte Carlo robustness:
 import sys
 import os
 import numpy as np
+import pandas as pd
 sys.path.insert(0, os.path.dirname(__file__))
 
 # ── Auto-register all strategy plugins ────────────────────────────────────────
@@ -52,26 +53,29 @@ import strategies.plugins  # noqa — triggers @register_strategy decorators
 from data.market_data import get_historical_data
 from strategies.strategy_engine import (
     evaluate_strategies, detect_market_regime,
-    log_engine_report, log_contribution_analysis, list_strategies,
+    generate_causal_signals, log_engine_report, log_contribution_analysis, list_strategies,
 )
-from strategies.adx_filter          import add_adx
-from strategies.obv_filter          import add_obv
-from strategies.macd_strategy       import generate_signals as macd_gen
-from strategies.rsi_strategy        import generate_signals as rsi_gen
-from strategies.bollinger_strategy  import generate_signals as bollinger_gen
-from strategies.stochastic_strategy import generate_signals as stochastic_gen
+from features.indicators import prepare_indicators as _prepare_indicators
+from application.market_analysis import analyze_feature_frame
+from application.execution_policy import (
+    issue_paper_order_authorization,
+    paper_execution_block_reason,
+)
 from strategies.probability_estimator import (
     estimate_crossover_probability,
     reset_probability_model,
 )
 from backtesting.backtester import backtest_engine, log_per_strategy_report
-from execution.broker import buy, sell, get_account, get_position, get_today_activity
+from execution.broker import (
+    buy, sell, get_account, get_position, get_today_activity, get_order_status,
+)
 from execution.exit_monitor import run_exit_monitor
 from risk.risk_manager import (
     calculate_position_size, compute_historical_var, compute_cvar,
     check_drawdown_circuit_breaker, passes_signal_gate,
-    monte_carlo_stress_test, get_stop_loss_price,
+    check_daily_loss_limit, monte_carlo_stress_test, get_stop_loss_price,
 )
+from risk.equity_state import update_equity_state
 from utils.logger import logger
 from config.settings import (
     SYMBOL, INITIAL_CAPITAL, ALPACA_API_KEY,
@@ -81,6 +85,7 @@ from config.settings import (
     VAR_CONFIDENCE, MAX_RISK_PER_TRADE_PCT,
     MAX_PORTFOLIO_DRAWDOWN_PCT, DAILY_LOSS_LIMIT_PCT,
     MIN_SIGNAL_PROBABILITY, USE_STOP_LOSS, STOP_LOSS_PCT,
+    USE_TAKE_PROFIT, TAKE_PROFIT_PCT,
     RUN_STRESS_TEST, ASK_SAME_DAY_CONFIRM,
     # Walk-forward
     USE_WALK_FORWARD, WF_TRAIN_BARS, WF_TEST_BARS, WF_STEP_BARS,
@@ -95,6 +100,9 @@ from config.settings import (
     USE_TRAILING_STOP, TRAILING_STOP_PCT,
     USE_TIME_EXIT, EXIT_MAX_HOLD_DAYS,
 )
+from config.runtime import load_runtime_config
+
+_runtime_config = load_runtime_config()
 
 from config.settings import USE_MOO3_PLUGIN, MOO3_PLUGIN_WEIGHT
 from genetic.gp_engine import load_and_register_moo3
@@ -112,16 +120,9 @@ def _usd(v):  return f"${v:>12,.2f}"
 
 def prepare_indicators(df):
     """
-    Add all indicator columns needed by the plugin strategies.
-    Pre-computing here avoids redundant rolling calculations on every engine call.
+    Backwards-compatible wrapper around shared causal feature construction.
     """
-    df = macd_gen(df)       # adds macd, macd_signal, signal, crossover
-    df = rsi_gen(df)        # adds rsi
-    df = bollinger_gen(df)  # adds bb_upper, bb_lower, bb_mid
-    df = stochastic_gen(df) # adds %K, %D
-    df = add_adx(df)        # adds adx, adx_trending
-    df = add_obv(df)        # adds obv, obv_ma, obv_rising
-    return df
+    return _prepare_indicators(df)
 
 
 # ── Backtest header ────────────────────────────────────────────────────────────
@@ -211,28 +212,7 @@ def run_walk_forward(df):
         # ── Create a strategy function that mimics the live engine ─────────────────────
         # This ensures walk-forward validates what actually runs in production
         def engine_strategy_func(df_slice):
-            """
-            Strategy function for walk-forward that uses the actual strategy engine.
-            Returns DataFrame with 'crossover' column like individual strategies.
-            """
-            df_result = df_slice.copy()
-            
-            # Detect regime for the slice
-            regime = detect_market_regime(df_result, ADX_THRESHOLD)
-            
-            # Get the ensemble decision (same as live engine)
-            decision, _ = evaluate_strategies(df_result, regime=regime)
-            
-            # Convert decision to crossover format expected by backtester
-            # 1 = bullish crossover, -1 = bearish crossover, 0 = no signal
-            if decision == "BUY":
-                df_result['crossover'] = 1
-            elif decision == "SELL":
-                df_result['crossover'] = -1
-            else:
-                df_result['crossover'] = 0
-            
-            return df_result
+            return generate_causal_signals(df_slice, ADX_THRESHOLD)
 
         # ── Fallback: Use individual strategy if specified in settings ───────────────
         if STRATEGY and STRATEGY.strip():
@@ -481,11 +461,17 @@ def run():
 
     # ── 3. Regime detection ───────────────────────────────────────────────────
     logger.info("[ 3 / 7 ]  Detecting market regime...")
-    regime = detect_market_regime(df, ADX_THRESHOLD)
+    analysis = analyze_feature_frame(
+        df,
+        active_symbol,
+        regime_threshold=ADX_THRESHOLD,
+        reset_probability_model=False,
+    )
+    regime = analysis.regime
 
     # ── 4. Strategy engine + probability gate (live signal) ───────────────────
     logger.info("[ 4 / 7 ]  Running strategy engine (live signal)...")
-    decision, report = evaluate_strategies(df, regime=regime)
+    decision, report = analysis.decision, analysis.report
     log_engine_report(report)
     log_contribution_analysis(report)
 
@@ -506,7 +492,7 @@ def run():
     logger.info(f"           Date  : {latest_date}   Price : ${price:.2f}")
 
     # Probability gate — LogisticProbabilityModel (replaces Brownian estimator)
-    probs = estimate_crossover_probability(df)
+    probs = analysis.probabilities
     logger.info(f"           Forecast: {probs['explanation']}")
 
     # ── 5. Engine backtest ────────────────────────────────────────────────────
@@ -533,9 +519,19 @@ def run():
     # ── 6+7. Risk evaluation + paper trade ────────────────────────────────────
     logger.info("[ 6 / 7 ]  Risk evaluation + paper trade...")
 
+    # Strategy discovery and validation are deliberately separated from
+    # broker execution. Execution requires both an explicit enable flag and
+    # a strategy name on the approval list.
+    strategy_id = "ensemble"
+    block_reason = paper_execution_block_reason(_runtime_config, strategy_id, df)
+    if block_reason:
+        logger.warning("           Execution blocked: %s", block_reason)
+        logger.info(SEP + "\n")
+        return
+
     alpaca_ready = bool(ALPACA_API_KEY and ALPACA_API_KEY not in ("", "YOUR_KEY"))
     if not alpaca_ready:
-        logger.info("           Alpaca keys not configured — skipping live orders")
+        logger.info("           Alpaca paper credentials are not configured — skipping orders")
         logger.info(SEP + "\n")
         return
 
@@ -547,22 +543,52 @@ def run():
 
     cash   = account["cash"]
     equity = account["equity"]
-    var    = compute_historical_var(df)
-    cvar   = compute_cvar(df)
+    daily_pnl = equity - account["last_equity"]
+    var    = analysis.historical_var
+    cvar   = analysis.cvar
     print_risk_dashboard(cash, equity, var, cvar)
 
-    # Drawdown circuit-breaker
-    peak = max(equity, float(INITIAL_CAPITAL))
-    if check_drawdown_circuit_breaker(equity, peak):
-        logger.info(SEP + "\n")
-        return
+    # Persist the account high-water mark so a restart cannot reset drawdown.
+    risk_halt = False
+    try:
+        equity_state = update_equity_state(account["account_id"], equity)
+    except Exception as exc:
+        logger.error(f"[risk] Unable to load/save equity high-water mark: {exc}; execution halted")
+        risk_halt = True
+    if not risk_halt and check_drawdown_circuit_breaker(equity, equity_state["peak_equity"]):
+        risk_halt = True
+    if check_daily_loss_limit(daily_pnl, equity):
+        risk_halt = True
+    if risk_halt:
+        logger.warning("[risk] New entries are halted; protective exits remain available")
 
         # ── Exit monitor — runs BEFORE engine decision ─────────────────────────────
         # Checks take-profit, trailing stop, and time-based exit independently of
         # the strategy engine. Mirrors the sell logic in genetic/fitness.py.
         # Reference: Long et al. (2026), Section 4.
     logger.info("[ 6a ]  Exit monitor (take-profit / trailing stop / time-based)...")
-    exited = run_exit_monitor(active_symbol, price, df)
+    try:
+        exit_authorization = issue_paper_order_authorization(
+            _runtime_config,
+            strategy_id,
+            active_symbol,
+            df,
+            action="exit",
+            risk_controls_passed=True,
+        )
+    except PermissionError as exc:
+        logger.error("[execution] Protective exit authorization failed: %s", exc)
+        exit_authorization = None
+    if exit_authorization is None:
+        logger.info("[execution] No broker orders permitted without paper authorization")
+        logger.info(SEP + "\n")
+        return
+    exited = run_exit_monitor(
+        active_symbol,
+        price,
+        df,
+        authorization=exit_authorization,
+    )
     if exited:
         logger.info("           Position closed by exit monitor — skipping engine decision")
         logger.info(SEP + "\n")
@@ -591,7 +617,16 @@ def run():
         logger.info(SEP + "\n")
         return
 
-    if not passes_signal_gate(probs["buy_3d_pct"], probs["sell_3d_pct"], cross_dir):
+    if decision == "BUY" and risk_halt:
+        logger.warning("[risk] BUY rejected because a portfolio risk limit is active")
+        logger.info(SEP + "\n")
+        return
+
+    # Probability gates apply to new entries. An existing long position must
+    # still be allowed to close on a SELL signal.
+    if decision == "BUY" and not passes_signal_gate(
+        probs["buy_3d_pct"], probs["sell_3d_pct"], cross_dir
+    ):
         logger.info("           Trade blocked by signal quality gate (logistic probability)")
         logger.info(SEP + "\n")
         return
@@ -624,7 +659,13 @@ def run():
             f"(entry=${position['avg_entry_price']:.2f}  "
             f"P&L=${position['unrealized_pl']:+,.2f})"
         )
-        sell(active_symbol)
+        order = sell(active_symbol, authorization=exit_authorization)
+        if order is not None:
+            state = get_order_status(order["order_id"])
+            logger.info(
+                "           SELL order status: %s (%s filled at %s)",
+                state["status"], state["filled_qty"], state["filled_avg_price"],
+            )
         logger.info(SEP + "\n")
         return
 
@@ -685,7 +726,38 @@ def run():
         return
 
     stop_price = get_stop_loss_price(price) if USE_STOP_LOSS else None
-    buy(active_symbol, qty, stop_loss_price=stop_price)
+    target_price = price * (1.0 + TAKE_PROFIT_PCT) if USE_TAKE_PROFIT else None
+    try:
+        entry_authorization = issue_paper_order_authorization(
+            _runtime_config,
+            strategy_id,
+            active_symbol,
+            df,
+            action="entry",
+            risk_controls_passed=not risk_halt and stress["passed"],
+        )
+    except PermissionError as exc:
+        logger.warning("[execution] Entry authorization denied: %s", exc)
+        logger.info(SEP + "\n")
+        return
+    order = buy(
+        active_symbol,
+        qty,
+        stop_loss_price=stop_price,
+        take_profit_price=target_price,
+        authorization=entry_authorization,
+    )
+    if order is not None:
+        state = get_order_status(order["order_id"])
+        logger.info(
+            "           BUY order status: %s (%s filled at %s)",
+            state["status"], state["filled_qty"], state["filled_avg_price"],
+        )
+        if USE_STOP_LOSS or USE_TAKE_PROFIT:
+            if not state.get("protective_orders_verified", False):
+                logger.error(
+                    "           Protective order legs are not confirmed; reconcile manually before any retry"
+                )
     logger.info(SEP + "\n")
 
 

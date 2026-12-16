@@ -11,8 +11,9 @@ Pages:
     1. Dashboard    – Overview, account status, live signals
     2. Strategies   – Individual strategy performance & signals
     3. Risk         – VaR/CVaR, drawdown, circuit breakers
-    4. Backtesting  – Walk-forward, Monte Carlo, per-strategy comparison
-    5. Admin        – Edit all config constants (with warnings)
+    4. Research Lab – Multi-symbol strategy experiments and saved reports
+    5. Backtesting  – Walk-forward and Monte Carlo diagnostics
+    6. Admin        – Edit configuration constants (with warnings)
 """
 
 import os
@@ -113,10 +114,10 @@ st.markdown(
 # ── Utility: refresh data ─────────────────────────────────────────────
 
 @st.cache_data(ttl=120)
-def cached_get_data(_symbol="AAPL", _force_refresh=False):
+def cached_get_data(symbol="AAPL", _force_refresh=False):
     """Cached market data fetch (TTL 2 minutes)."""
     from data.market_data import get_historical_data
-    return get_historical_data(symbol=_symbol)
+    return get_historical_data(symbol=symbol)
 
 
 @st.cache_data(ttl=60)
@@ -127,95 +128,59 @@ def cached_get_account():
 
 
 @st.cache_data(ttl=60)
-def cached_run_pipeline(_symbol="AAPL"):
-    """
-    Run the core analysis pipeline (data → indicators → regime → engine)
-    but NOT live execution.  Used for dashboard signal display.
-    """
+def cached_run_pipeline(symbol="AAPL"):
+    """Get provider data and call the shared application analysis service."""
     from data.market_data import get_historical_data
-    from strategies.strategy_engine import (
-        evaluate_strategies, detect_market_regime,
+    from application.market_analysis import analyze_market_frame
+    from config.settings import ADX_THRESHOLD
+
+    frame = get_historical_data(symbol=symbol)
+    frame = frame[frame["close"].notna()]
+    analysis = analyze_market_frame(
+        frame,
+        symbol,
+        regime_threshold=ADX_THRESHOLD,
+        reset_probability_model=True,
     )
-    # Explicitly register all strategy plugins (triggers @register_strategy)
-    import strategies.macd_strategy      # noqa
-    import strategies.rsi_strategy       # noqa
-    import strategies.bollinger_strategy # noqa
-    import strategies.stochastic_strategy# noqa
-    import strategies.moving_average_strategy  # noqa
-    import strategies.directional_change_strategy  # noqa
-    import strategies.obv_filter        # noqa
-    from strategies.macd_strategy import generate_signals as macd_gen
-    from strategies.rsi_strategy import generate_signals as rsi_gen
-    from strategies.bollinger_strategy import generate_signals as bollinger_gen
-    from strategies.stochastic_strategy import generate_signals as stoch_gen
-    from strategies.moving_average_strategy import generate_signals as sma_gen
-    from strategies.directional_change_strategy import generate_signals as dc_gen
-    from strategies.adx_filter import add_adx
-    from strategies.obv_filter import add_obv
-    from strategies.probability_estimator import (
-        estimate_crossover_probability, reset_probability_model,
-    )
-    from risk.risk_manager import (
-        compute_historical_var, compute_cvar,
-    )
-
-    df = get_historical_data(symbol=_symbol)
-    df = df[df["close"].notna()]
-    df = macd_gen(df)
-    df = rsi_gen(df)
-    df = bollinger_gen(df)
-    df = stoch_gen(df)
-    df = sma_gen(df)
-    df = dc_gen(df)
-    df = add_adx(df)
-    df = add_obv(df)
-
-    regime = detect_market_regime(df, 28)
-    decision, report = evaluate_strategies(df, regime=regime)
-
-    reset_probability_model()
-    probs = estimate_crossover_probability(df, log_selection=False)
-
-    # VaR / CVaR
-    var = compute_historical_var(df)
-    cvar = compute_cvar(df)
-
-    # Per-strategy latest signals
-    strategy_signals = {}
-    for name, entry in report["strategies"].items():
-        strategy_signals[name] = entry["signal"]
-
-    # Price
-    price = float(df.iloc[-1]["close"])
-
+    report = analysis.report
+    strategy_signals = {
+        name: entry["signal"]
+        for name, entry in report["strategies"].items()
+    }
     return {
-        "symbol": _symbol,
-        "price": price,
-        "date": str(df.index[-1].date()),
-        "regime": regime,
-        "decision": decision,
+        "symbol": analysis.symbol,
+        "price": analysis.latest_price,
+        "date": str(analysis.frame.index[-1].date()),
+        "regime": analysis.regime,
+        "decision": analysis.decision,
         "weighted_score": report["weighted_score"],
         "buy_votes": report["buy_votes"],
         "sell_votes": report["sell_votes"],
         "hold_votes": report["hold_votes"],
         "strategy_signals": strategy_signals,
         "report": report,
-        "probs": probs,
-        "var": var,
-        "cvar": cvar,
-        "n_bars": len(df),
-        "df": df,
+        "probs": analysis.probabilities,
+        "var": analysis.historical_var,
+        "cvar": analysis.cvar,
+        "n_bars": len(analysis.frame),
+        "df": analysis.frame,
+        "data_source": analysis.frame.attrs.get("source", "unknown"),
+        "simulated": bool(analysis.frame.attrs.get("simulated", False)),
     }
 
 
 def _render_single_ticker_dashboard(symbol, account=None):
     """Render dashboard for a single ticker within a tab."""
     with st.spinner(f"Analyzing {symbol}..."):
-        result = cached_run_pipeline(_symbol=symbol)
+        result = cached_run_pipeline(symbol=symbol)
 
     if result is None:
         st.error(f"Failed to load data for {symbol}. Check ticker symbol and API keys.")
         return
+    if result.get("simulated"):
+        st.warning("SIMULATED DATA — this result is for testing and cannot authorize execution.")
+    else:
+        st.caption(f"Market data source: {result.get('data_source', 'unknown')}")
 
     col1, col2, col3 = st.columns([1, 2, 2])
     with col1:
@@ -245,9 +210,28 @@ def _render_single_ticker_dashboard(symbol, account=None):
 
     st.subheader("🎯 Signal Quality Gate (Logistic Model)")
     probs = result["probs"]
-    col1, col2 = st.columns(2)
-    col1.metric("P(up) — 3-day", f"{probs.get('buy_3d_pct', 0):.1f}%")
-    col2.metric("P(down) — 3-day", f"{probs.get('sell_3d_pct', 0):.1f}%")
+    buy_pct = probs.get('buy_3d_pct', 0)
+    sell_pct = probs.get('sell_3d_pct', 0)
+
+    # Confidence indicator
+    confidence = max(buy_pct, sell_pct)
+    if confidence >= 80:
+        confidence_label = "Very Strong"
+        confidence_color = "#00FF7F"
+    elif confidence >= 65:
+        confidence_label = "Strong"
+        confidence_color = "#FFD700"
+    elif confidence >= 55:
+        confidence_label = "Moderate"
+        confidence_color = "#FFA500"
+    else:
+        confidence_label = "Weak"
+        confidence_color = "#FF4444"
+
+    col1, col2, col3 = st.columns(3)
+    col1.metric("P(up) — next bar", f"{buy_pct:.1f}%")
+    col2.metric("P(down) — next bar", f"{sell_pct:.1f}%")
+    col3.markdown(f"**Confidence:** <span style='color:{confidence_color}'>{confidence_label}</span>", unsafe_allow_html=True)
 
     st.subheader("📉 Price & Indicators")
     df = result["df"]
@@ -330,17 +314,19 @@ def page_dashboard():
     # Add ticker form
     col1, col2 = st.columns([3, 1])
     with col1:
-        new_ticker = st.text_input("Add Ticker", value="", placeholder="e.g., AAPL, TSLA", key="new_ticker_input")
+        new_ticker = st.text_input("Add Ticker", value="", placeholder="e.g., AAPL, MSFT, NVDA", key="new_ticker_input")
     with col2:
         st.markdown("<br>", unsafe_allow_html=True)
         if st.button("➕ Add", key="add_ticker_btn"):
             if new_ticker.strip():
-                ticker = new_ticker.strip().upper()
-                if ticker not in st.session_state.watchlist:
-                    st.session_state.watchlist.append(ticker)
-                    st.session_state.watchlist = st.session_state.watchlist[-5:]  # Max 5 tickers
-                    # Clear cache for new ticker
-                    st.rerun()
+                # Split by comma and process each ticker individually
+                tickers = [t.strip().upper() for t in new_ticker.split(",") if t.strip()]
+                for ticker in tickers:
+                    if ticker not in st.session_state.watchlist:
+                        st.session_state.watchlist.append(ticker)
+                st.session_state.watchlist = st.session_state.watchlist[-5:]  # Max 5 tickers
+                # Clear cache for new tickers
+                st.rerun()
     
     # Display current watchlist with remove buttons
     if st.session_state.watchlist:
@@ -349,7 +335,7 @@ def page_dashboard():
         for i, t in enumerate(st.session_state.watchlist):
             with cols[i]:
                 if st.button(f"❌ {t}", key=f"remove_{t}_{i}"):
-                    st.session_state.watchlist.pop(i)
+                    st.session_state.watchlist = [x for j, x in enumerate(st.session_state.watchlist) if j != i]
                     st.rerun()
     
     # Refresh button
@@ -364,20 +350,37 @@ def page_dashboard():
     summary_rows = []
     for symbol in st.session_state.watchlist:
         with st.spinner(f"Loading {symbol}..."):
-            result = cached_run_pipeline(_symbol=symbol)
+            result = cached_run_pipeline(symbol=symbol)
             if result:
+                # Add confidence level based on probability
+                buy_prob = result['probs'].get('buy_3d_pct', 50)
+                sell_prob = result['probs'].get('sell_3d_pct', 50)
+                confidence = max(buy_prob, sell_prob)
+                if confidence >= 80:
+                    confidence_label = "Very Strong"
+                elif confidence >= 65:
+                    confidence_label = "Strong"
+                elif confidence >= 55:
+                    confidence_label = "Moderate"
+                else:
+                    confidence_label = "Weak"
+
                 summary_rows.append({
                     "Ticker": symbol,
                     "Price": f"${result['price']:.2f}",
                     "Decision": result["decision"],
                     "Score": f"{result['weighted_score']:+.2f}",
                     "Regime": result["regime"].upper(),
-                    "Buy %": f"{result['probs'].get('buy_3d_pct', 0):.1f}%",
+                    "P(up, next bar)": f"{result['probs'].get('buy_3d_pct', 0):.1f}%",
+                    "Confidence": confidence_label,
                     "VaR": f"{result['var']*100:.2f}%",
                 })
     if summary_rows:
         summary_df = pd.DataFrame(summary_rows)
-        st.subheader("📊 Watchlist Summary")
+        # Sort by weighted score (best opportunities first)
+        summary_df['_sort_score'] = summary_df['Score'].str.replace('%', '').astype(float)
+        summary_df = summary_df.sort_values('_sort_score', ascending=False).drop('_sort_score', axis=1)
+        st.subheader("📊 Watchlist Summary (Sorted by Score)")
         st.dataframe(summary_df, width='stretch', hide_index=True)
 
     # ── Detailed Analysis Selector ──
@@ -414,30 +417,8 @@ def page_strategies():
         if df is None:
             st.warning("No data available. Check API keys.")
             return
-        import strategies.macd_strategy      # noqa
-        import strategies.rsi_strategy       # noqa
-        import strategies.bollinger_strategy # noqa
-        import strategies.stochastic_strategy# noqa
-        import strategies.moving_average_strategy  # noqa
-        import strategies.directional_change_strategy  # noqa
-        import strategies.obv_filter        # noqa
-        from strategies.macd_strategy import generate_signals as macd_gen
-        from strategies.rsi_strategy import generate_signals as rsi_gen
-        from strategies.bollinger_strategy import generate_signals as bollinger_gen
-        from strategies.stochastic_strategy import generate_signals as stoch_gen
-        from strategies.moving_average_strategy import generate_signals as sma_gen
-        from strategies.directional_change_strategy import generate_signals as dc_gen
-        from strategies.adx_filter import add_adx
-        from strategies.obv_filter import add_obv
-
-        df = macd_gen(df)
-        df = rsi_gen(df)
-        df = bollinger_gen(df)
-        df = stoch_gen(df)
-        df = sma_gen(df)
-        df = dc_gen(df)
-        df = add_adx(df)
-        df = add_obv(df)
+        from features.indicators import prepare_indicators
+        df = prepare_indicators(df)
 
         results = backtest_all_strategies(df, log_info=False, log_trades=False)
 
@@ -527,7 +508,17 @@ def page_risk():
 
         # Circuit breaker status
         equity = account["equity"] if account else 100000
-        peak = max(equity, 100000)
+        daily_pnl = equity - account.get("last_equity", equity) if account else 0.0
+        if account:
+            try:
+                from risk.equity_state import update_equity_state
+                persisted = update_equity_state(account["account_id"], equity)
+                peak = persisted["peak_equity"]
+            except Exception as exc:
+                st.error(f"Persistent drawdown state unavailable: {exc}")
+                peak = equity
+        else:
+            peak = equity
         drawdown = (equity - peak) / peak * 100 if peak > 0 else 0
         cb_breached = drawdown <= -MAX_PORTFOLIO_DRAWDOWN_PCT * 100
 
@@ -545,6 +536,7 @@ def page_risk():
     col2.metric("Daily Loss Limit", f"{DAILY_LOSS_LIMIT_PCT*100:.0f}%")
     col3.metric("Max Risk/Trade", f"{MAX_RISK_PER_TRADE_PCT*100:.0f}%")
     col4.metric("Max Position %", f"{MAX_POSITION_PCT*100:.0f}%")
+    st.metric("Daily P&L", f"${daily_pnl:,.2f}", delta=f"vs. prior session equity")
 
     # Drawdown gauge
     fig = go.Figure(go.Indicator(
@@ -618,49 +610,20 @@ def page_backtesting():
         with st.spinner("Running Walk-Forward analysis..."):
             try:
                 from backtesting.walk_forward import walk_forward_test, print_walk_forward_report
-                from strategies.strategy_engine import evaluate_strategies, detect_market_regime
-                import strategies.macd_strategy      # noqa
-                import strategies.rsi_strategy       # noqa
-                import strategies.bollinger_strategy # noqa
-                import strategies.stochastic_strategy# noqa
-                import strategies.moving_average_strategy  # noqa
-                import strategies.directional_change_strategy  # noqa
-                import strategies.obv_filter        # noqa
-                from strategies.macd_strategy import generate_signals as macd_gen
-                from strategies.rsi_strategy import generate_signals as rsi_gen
-                from strategies.bollinger_strategy import generate_signals as bollinger_gen
-                from strategies.stochastic_strategy import generate_signals as stoch_gen
-                from strategies.moving_average_strategy import generate_signals as sma_gen
-                from strategies.directional_change_strategy import generate_signals as dc_gen
-                from strategies.adx_filter import add_adx
-                from strategies.obv_filter import add_obv
+                from strategies.strategy_engine import generate_causal_signals
+                from features.indicators import prepare_indicators
+                from strategies.strategy_engine import generate_causal_signals
                 from config.settings import ADX_THRESHOLD
 
                 df = cached_get_data(_symbol=symbol)
                 if df is None:
                     st.warning("No data.")
                     return
-                df = macd_gen(df)
-                df = rsi_gen(df)
-                df = bollinger_gen(df)
-                df = stoch_gen(df)
-                df = sma_gen(df)
-                df = dc_gen(df)
-                df = add_adx(df)
-                df = add_obv(df)
                 df = df[df["close"].notna()]
+                df = prepare_indicators(df)
 
                 def engine_strategy_func(df_slice):
-                    result = df_slice.copy()
-                    regime = detect_market_regime(result, ADX_THRESHOLD)
-                    decision, _ = evaluate_strategies(result, regime=regime)
-                    if decision == "BUY":
-                        result["crossover"] = 1
-                    elif decision == "SELL":
-                        result["crossover"] = -1
-                    else:
-                        result["crossover"] = 0
-                    return result
+                    return generate_causal_signals(df_slice, ADX_THRESHOLD)
 
                 results, summary = walk_forward_test(
                     df, engine_strategy_func,
@@ -708,29 +671,13 @@ def page_backtesting():
                 extract_trade_returns, print_monte_carlo_report,
             )
             from backtesting.backtester import backtest_engine
-            import strategies.macd_strategy      # noqa
-            import strategies.rsi_strategy       # noqa
-            import strategies.bollinger_strategy # noqa
-            import strategies.stochastic_strategy# noqa
-            import strategies.moving_average_strategy  # noqa
-            import strategies.directional_change_strategy  # noqa
-            import strategies.obv_filter        # noqa
-            from strategies.macd_strategy import generate_signals as macd_gen
-            from strategies.rsi_strategy import generate_signals as rsi_gen
-            from strategies.bollinger_strategy import generate_signals as bollinger_gen
-            from strategies.stochastic_strategy import generate_signals as stoch_gen
-            from strategies.moving_average_strategy import generate_signals as sma_gen
-            from strategies.directional_change_strategy import generate_signals as dc_gen
-            from strategies.adx_filter import add_adx
-            from strategies.obv_filter import add_obv
+            from features.indicators import prepare_indicators
             from config.settings import INITIAL_CAPITAL
 
             df = cached_get_data(_symbol=symbol)
             if df is not None:
-                df = macd_gen(df); df = rsi_gen(df); df = bollinger_gen(df)
-                df = stoch_gen(df); df = sma_gen(df); df = dc_gen(df)
-                df = add_adx(df); df = add_obv(df)
                 df = df[df["close"].notna()]
+                df = prepare_indicators(df)
 
                 bt_result = backtest_engine(df, symbol=symbol, log_info=False, log_trades=False)
                 returns = bt_result.get("trade_returns", [])
@@ -763,430 +710,119 @@ def page_backtesting():
             st.error(f"Monte Carlo failed: {e}")
 
 
+def page_research_lab():
+    st.title("🧪 Strategy Research Lab")
+    st.caption("Run reproducible walk-forward experiments across a selected US equity and ETF universe.")
+    st.warning("Research results are exploratory and never authorize or submit broker orders.")
+
+    from strategies import STRATEGY_FACTORY
+    defaults = st.session_state.get("watchlist") or ["SPY", "QQQ", "AAPL", "MSFT"]
+    symbols_text = st.text_input(
+        "Symbols (comma separated)", value=", ".join(defaults), key="research_symbols"
+    )
+    strategies = st.multiselect(
+        "Candidate strategies", options=sorted(STRATEGY_FACTORY),
+        default=sorted(STRATEGY_FACTORY), key="research_strategies",
+    )
+    col1, col2, col3 = st.columns(3)
+    train_bars = col1.number_input("Training history (bars)", min_value=50, value=252, step=25)
+    test_bars = col2.number_input("Test window (bars)", min_value=10, value=63, step=5)
+    step_bars = col3.number_input("Fold step (bars)", min_value=1, value=63, step=5)
+
+    if st.button("Run research experiment", type="primary", disabled=not strategies):
+        symbols = list(dict.fromkeys(
+            value.strip().upper() for value in symbols_text.split(",") if value.strip()
+        ))
+        if not symbols:
+            st.error("Enter at least one symbol.")
+            return
+        try:
+            from config.settings import MULTI_TICKER_DELAY_SEC
+            from data.multi_ticker import fetch_all_tickers
+            from research.lab import run_universe_research
+
+            with st.spinner(f"Fetching data and evaluating {len(symbols)} symbols…"):
+                frames = fetch_all_tickers(
+                    symbols,
+                    delay_sec=MULTI_TICKER_DELAY_SEC,
+                    min_bars=int(train_bars + test_bars),
+                )
+                result = run_universe_research(
+                    frames,
+                    strategy_names=strategies,
+                    train_bars=int(train_bars),
+                    test_bars=int(test_bars),
+                    step_bars=int(step_bars),
+                    output_dir=os.path.join(ROOT, "research", "runs"),
+                )
+            st.session_state["research_result"] = result
+        except Exception as exc:
+            st.error(f"Research run failed: {exc}")
+
+    result = st.session_state.get("research_result")
+    if result:
+        st.subheader("Cross-symbol summary")
+        st.dataframe(pd.DataFrame(result["aggregate"]), use_container_width=True)
+        st.caption(
+            f"Experiment {result['experiment_id']} · {result['status']} · "
+            f"Report: {result['artifact_path']}"
+        )
+        if result["skipped_symbols"]:
+            with st.expander("Skipped symbols"):
+                st.dataframe(pd.DataFrame(result["skipped_symbols"]), use_container_width=True)
+        with st.expander("Per-symbol fold results"):
+            rows = []
+            for symbol_result in result["symbol_results"]:
+                for fold in symbol_result.get("folds", []):
+                    rows.append({
+                        "symbol": symbol_result["symbol"],
+                        "strategy": symbol_result["strategy"],
+                        **fold,
+                    })
+            if rows:
+                st.dataframe(pd.DataFrame(rows), use_container_width=True)
+
+
 # ══════════════════════════════════════════════════════════════════════
 # PAGE: Admin (Config Editor)
 # ══════════════════════════════════════════════════════════════════════
 
 def page_admin():
-    st.title("⚙️ Admin Settings")
-
-    st.warning(
-        "⚠️ **WARNING**: Changing configuration values can significantly affect "
-        "trading behavior, risk exposure, and performance. "
-        "Changes are saved to `config/settings.py` and take effect on next run. "
-        "Always backtest before applying live changes."
-    )
-
+    """Show validated runtime safety settings without editing source or secrets."""
+    st.title("Configuration and Safety")
+    from config.runtime import load_runtime_config
     from config import settings as settings_mod
 
-    # ── Reload current module to pick up latest values ──
-    import importlib
-    importlib.reload(settings_mod)
+    try:
+        runtime = load_runtime_config()
+    except ValueError as exc:
+        st.error(f"Runtime configuration is invalid: {exc}")
+        st.stop()
 
-    # ── Build editable form ──
-    # Categorize all config variables
-    config_sections = {
-        "1️⃣ API & Symbol": [
-            "ALPHAVANTAGE_API_KEY", "ALPACA_API_KEY", "ALPACA_SECRET_KEY",
-            "SYMBOL", "TICKERS", "TICKER_ALLOC_METHOD",
-            "STRATEGY", "ASK_SAME_DAY_CONFIRM",
-        ],
-        "2️⃣ Strategy Params": [
-            "SHORT_WINDOW", "LONG_WINDOW", "RSI_PERIOD", "RSI_OVERSOLD",
-            "RSI_OVERBOUGHT", "MACD_FAST", "MACD_SLOW", "MACD_SIGNAL",
-            "BB_PERIOD", "BB_STD", "STOCH_K", "STOCH_D",
-        ],
-        "3️⃣ Filters": [
-            "ADX_PERIOD", "ADX_THRESHOLD", "OBV_MA_PERIOD",
-            "USE_ADX_FILTER", "USE_OBV_FILTER",
-        ],
-        "4️⃣ Data Source": [
-            "USE_SIMULATED_DATA", "SHOW_ZSCORE_IN_PROB",
-        ],
-        "5️⃣ Capital & Risk": [
-            "INITIAL_CAPITAL", "RISK_PERCENT",
-            "VAR_CONFIDENCE", "VAR_LOOKBACK_DAYS", "CVAR_TAIL_PCT",
-            "MAX_POSITION_PCT", "MAX_RISK_PER_TRADE_PCT", "VAR_METHOD",
-        ],
-        "6️⃣ Probability Model": [
-            "USE_PROB_MODEL", "PROB_TRAIN_BARS",
-            "PROB_BUY_THRESHOLD", "PROB_SELL_THRESHOLD",
-        ],
-        "7️⃣ Walk-Forward": [
-            "USE_WALK_FORWARD", "WF_TRAIN_BARS", "WF_TEST_BARS", "WF_STEP_BARS",
-        ],
-        "8️⃣ Monte Carlo": [
-            "USE_BACKTEST_MC", "MC_SIMULATIONS", "MC_DD_SIMULATIONS",
-            "MC_SEED", "MC_HORIZON_DAYS", "MC_ACCEPTABLE_VAR_PCT",
-        ],
-        "9️⃣ Multi-Ticker": [
-            "USE_MULTI_TICKER", "MULTI_TICKER_DELAY_SEC",
-            "MULTI_TICKER_MIN_BARS", "MULTI_TICKER_TOP_N",
-        ],
-        "🔟 MOO3 GP Engine": [
-            "USE_MOO3_PLUGIN", "MOO3_POP_SIZE", "MOO3_N_GENS",
-            "MOO3_TOURNAMENT", "MOO3_P_CROSSOVER", "MOO3_P_MUTATION",
-            "MOO3_MAX_DEPTH", "MOO3_W_TR", "MOO3_W_WR", "MOO3_W_DD",
-            "MOO3_PLUGIN_WEIGHT",
-        ],
-        "1️⃣1️⃣ Circuit Breakers & Stops": [
-            "MAX_PORTFOLIO_DRAWDOWN_PCT", "DAILY_LOSS_LIMIT_PCT",
-            "USE_STOP_LOSS", "STOP_LOSS_PCT",
-            "USE_TAKE_PROFIT", "TAKE_PROFIT_PCT",
-        ],
-        "1️⃣2️⃣ Live Execution Flags": [
-            "MIN_SIGNAL_PROBABILITY", "RUN_STRESS_TEST",
-        ],
-        "1️⃣3️⃣ Exit Rules": [
-            "USE_TRAILING_STOP", "TRAILING_STOP_PCT",
-            "USE_TIME_EXIT", "EXIT_MAX_HOLD_DAYS",
-        ],
-    }
-
-    # Sensitive keys that should be hidden
-    SENSITIVE_KEYS = {"ALPHAVANTAGE_API_KEY", "ALPACA_API_KEY", "ALPACA_SECRET_KEY"}
-
-    # ── Collect edits across all sections ──
-    edits = {}
-
-    for section, keys in config_sections.items():
-        with st.expander(section, expanded=False):
-            st.markdown(f"<small style='color:#888'>Editing constants from `config/settings.py`</small>", unsafe_allow_html=True)
-            for key in keys:
-                current_val = getattr(settings_mod, key, None)
-                if current_val is None:
-                    continue
-
-                if key in SENSITIVE_KEYS:
-                    # Password field
-                    new_val = st.text_input(
-                        key, value="●●●●●●●●●●" if current_val else "",
-                        type="password", key=f"inp_{key}",
-                        help="API key from .env — leave blank to keep current",
-                    )
-                    if new_val and new_val != "●●●●●●●●●●":
-                        edits[key] = new_val
-                    continue
-
-                if isinstance(current_val, bool):
-                    new_val = st.checkbox(key, value=current_val, key=f"inp_{key}")
-                    edits[key] = new_val
-
-                elif isinstance(current_val, int):
-                    new_label = f"{key} (integer)"
-                    if key in ("MC_SIMULATIONS", "MC_DD_SIMULATIONS"):
-                        new_val = st.number_input(new_label, value=current_val, step=500, min_value=0, key=f"inp_{key}")
-                    else:
-                        new_val = st.number_input(new_label, value=current_val, step=1, key=f"inp_{key}")
-                    edits[key] = new_val
-
-                elif isinstance(current_val, float):
-                    # Percentage or ratio sliders for known keys
-                    if key.endswith("_PCT"):
-                        new_val = st.slider(
-                            f"{key} (fraction)",
-                            min_value=0.0, max_value=1.0,
-                            value=current_val, step=0.001, key=f"inp_{key}",
-                        )
-                    else:
-                        new_val = st.number_input(
-                            f"{key} (float)",
-                            value=current_val, step=0.01, key=f"inp_{key}",
-                        )
-                    edits[key] = new_val
-
-                elif isinstance(current_val, str):
-                    if key == "TICKERS":
-                        # Display as read-only info — it's loaded from CSV
-                        st.info(f"{key} — loaded from `TICKERS.csv` (cannot edit here)")
-                    elif current_val == "" or current_val is None:
-                        new_val = st.text_input(key, value="", key=f"inp_{key}")
-                        edits[key] = new_val
-                    else:
-                        new_val = st.text_input(key, value=str(current_val), key=f"inp_{key}")
-                        edits[key] = new_val
-
-                elif isinstance(current_val, list):
-                    st.info(f"{key} — list type, edit in settings.py directly")
-
-                elif current_val is None:
-                    new_val = st.text_input(key, value="", key=f"inp_{key}")
-                    edits[key] = new_val
-
-    # ── Save button ──
-    st.markdown("---")
-
-    if st.button("💾 Save Changes to settings.py", type="primary"):
-        # Show explicit confirmation
-        confirm = st.warning(
-            f"⚠️  You are about to overwrite constants in `config/settings.py`. "
-            f"This affects live trading behavior. Proceed?",
-            icon="⚠️",
-        )
-        # Use a form for confirmation
-        with st.form(key="confirm_save"):
-            st.markdown("Type `CONFIRM` to proceed:")
-            confirmation = st.text_input("Confirmation word", "")
-            submitted = st.form_submit_button("Confirm & Save")
-
-            if submitted:
-                if confirmation.strip().upper() != "CONFIRM":
-                    st.error("Confirmation word did not match. Changes NOT saved.")
-                else:
-                    with st.spinner("Writing configuration..."):
-                        try:
-                            _save_settings(edits, SENSITIVE_KEYS)
-                            # Clear cache so new values take effect
-                            cached_run_pipeline.clear()
-                            cached_get_data.clear()
-                            cached_get_account.clear()
-                            st.success("✅ Configuration saved successfully! Reload the page or run `main.py` to apply.")
-                        except Exception as e:
-                            st.error(f"Failed to save: {e}")
-
-    # ── Reset button ──
-    if st.button("🔁 Restore Defaults (from git)"):
-        st.info("This would restore from git. Run `git checkout config/settings.py` in terminal.")
-
-    # ── MOO3 Quick Test with Animation ──
-    st.markdown("---")
-    st.subheader("🧬 MOO3 Quick Test")
-    
-    # Mathematical explanation
-    with st.expander("📊 Math Behind MOO3 GP", expanded=False):
-        st.markdown(r"""
-        **Fitness Objectives (Long et al. 2026)**
-        
-        | Objective | Formula | Goal |
-        |-----------|---------|------|
-        | Total Return (f₁) | $\frac{\sum(s_i - b_i)}{b_0}$ | MAXIMISE |
-        | Win Rate (f₂) | $\frac{\text{wins}}{\text{trades}}$ | MAXIMISE |
-        | Max Drawdown (f₃) | $\max\frac{\text{peak} - \text{equity}}{\text{peak}}$ | MINIMISE |
-        
-        **NSGA-II Selection (Deb et al. 2002)**
-        - Pareto Rank: non-dominated sorting
-        - Crowding Distance: $cd_i = \sum_x \frac{|f_{x,i+1} - f_{x,i-1}|}{f_{x,\max} - f_{x,\min}}$
-        - Tournament: pick lowest rank, then highest crowding distance
-        
-        **Final Selection: Modified Sharpe Ratio**
-        $$mSR = w_1 \cdot TR + w_2 \cdot WR - w_3 \cdot DD$$
-        """, unsafe_allow_html=True)
-    
-    st.markdown(
-        "<small style='color:#888'>Adjust parameters and run a quick test to see how the evolved strategy reacts to price action.</small>",
-        unsafe_allow_html=True
+    st.info("Configuration is read-only here. Set environment variables outside the UI and restart the app.")
+    status_col, mode_col = st.columns(2)
+    status_col.metric("Paper execution", "Enabled" if runtime.execution_enabled else "Disabled")
+    mode_col.metric("Broker mode", "Paper only")
+    st.write({
+        "approved_strategies": list(runtime.approved_strategies),
+        "simulated_data_requested": bool(settings_mod.USE_SIMULATED_DATA),
+        "stop_loss_enabled": bool(settings_mod.USE_STOP_LOSS),
+        "take_profit_enabled": bool(settings_mod.USE_TAKE_PROFIT),
+        "max_position_fraction": float(settings_mod.MAX_POSITION_PCT),
+        "max_portfolio_drawdown_fraction": float(settings_mod.MAX_PORTFOLIO_DRAWDOWN_PCT),
+        "daily_loss_limit_fraction": float(settings_mod.DAILY_LOSS_LIMIT_PCT),
+    })
+    st.caption(
+        "Runtime controls: QUANTBOT_EXECUTION_ENABLED (default false) and "
+        "QUANTBOT_APPROVED_STRATEGIES (default empty). Credentials are never shown here."
     )
-    
-    test_symbol = st.selectbox("Test Symbol", options=st.session_state.watchlist if st.session_state.watchlist else ["NVDA"],
-                              index=0, key="moo3_test_symbol_select")
-    n_generations = st.slider("Test Generations", 5, 100, 10, key="moo3_test_gens")
-    pop_size = st.slider("Test Population", 10, 200, 20, key="moo3_test_pop")
-    
-    if st.button("🚀 Run MOO3 Quick Test"):
-        with st.spinner(f"Running MOO3 test (pop={pop_size}, gens={n_generations})..."):
-            try:
-                from genetic.gp_engine import MOO3Engine
-                from data.market_data import get_historical_data
-                import strategies.macd_strategy      # noqa
-                import strategies.rsi_strategy       # noqa
-                import strategies.bollinger_strategy # noqa
-                import strategies.stochastic_strategy# noqa
-                import strategies.moving_average_strategy  # noqa
-                import strategies.directional_change_strategy  # noqa
-                import strategies.obv_filter        # noqa
-                from strategies.macd_strategy import generate_signals as macd_gen
-                from strategies.rsi_strategy import generate_signals as rsi_gen
-                from strategies.bollinger_strategy import generate_signals as bollinger_gen
-                from strategies.stochastic_strategy import generate_signals as stoch_gen
-                from strategies.moving_average_strategy import generate_signals as sma_gen
-                from strategies.directional_change_strategy import generate_signals as dc_gen
-                from strategies.adx_filter import add_adx
-                from strategies.obv_filter import add_obv
-                
-                df = get_historical_data(symbol=test_symbol)
-                if df is None or df.empty:
-                    st.error("No data for test symbol")
-                else:
-                    df = macd_gen(df)
-                    df = rsi_gen(df)
-                    df = bollinger_gen(df)
-                    df = stoch_gen(df)
-                    df = sma_gen(df)
-                    df = dc_gen(df)
-                    df = add_adx(df)
-                    df = add_obv(df)
-                    df = df[df["close"].notna()].tail(500)
-                    
-                    engine = MOO3Engine(
-                        df,
-                        pop_size=pop_size,
-                        n_gens=n_generations,
-                        verbose=False,
-                    )
-                    best = engine.run()
-                    
-                    # Show the evolved tree
-                    st.success(f"Best strategy found: {best}")
-                    
-                    # Animated visualization placeholder
-                    from plotly.subplots import make_subplots
-                    
-                    # Create animation frames showing GP evolution
-                    fig = make_subplots(
-                        rows=2, cols=1,
-                        shared_xaxes=True,
-                        vertical_spacing=0.1,
-                        subplot_titles=("Price Action", "GP Fitness Progress"),
-                        row_heights=[0.7, 0.3],
-                    )
-                    
-                    # Price line
-                    fig.add_trace(go.Scatter(
-                        x=df.index, y=df["close"],
-                        mode="lines", name="Close",
-                        line=dict(color=GREEN, width=1.5),
-                    ), row=1, col=1)
-                    
-                    # Add buy signals from best individual
-                    from genetic.terminals import build_terminal_matrix, row_to_dict
-                    import numpy as np
-                    
-                    term_matrix, _ = build_terminal_matrix(df)
-                    buy_signals = []
-                    for i in range(len(df)):
-                        row = row_to_dict(term_matrix, i)
-                        try:
-                            if best.tree.evaluate(row):
-                                buy_signals.append(df.index[i])
-                        except:
-                            pass
-                    
-                    if buy_signals:
-                        buy_prices = [df.loc[t, "close"] for t in buy_signals]
-                        fig.add_trace(go.Scatter(
-                            x=buy_signals, y=buy_prices,
-                            mode="markers", name="GP Buy Signals",
-                            marker=dict(color=GOLD, size=10, symbol="star"),
-                        ), row=1, col=1)
-                    
-                    # Fitness progress bar
-                    gen_history = engine.gen_history
-                    if gen_history:
-                        gens = [g["gen"] for g in gen_history]
-                        tr_best = [g["tr_best"] for g in gen_history]
-                        fig.add_trace(go.Scatter(
-                            x=gens, y=tr_best,
-                            mode="lines+markers", name="Best TR",
-                            line=dict(color=GOLD, width=2),
-                            marker=dict(size=6),
-                        ), row=2, col=1)
-                    
-                    fig.update_layout(
-                        template="plotly_dark",
-                        paper_bgcolor=DARK_NAVY,
-                        plot_bgcolor=TEAL,
-                        font=dict(color="#cad0d6"),
-                        height=500,
-                        showlegend=True,
-                    )
-                    st.plotly_chart(fig, width='stretch')
-                    
-                    # Animation description
-                    if gen_history and len(gen_history) >= 1:
-                        st.markdown(
-                            f"<div style='background-color:{TEAL}; padding:16px; border-radius:8px; border:1px solid {GREEN};'>"
-                            f"<h4 style='color:{GOLD}; margin:0 0 8px 0;'>🎬 Animation Concept: GP vs Price</h4>"
-                            f"<p style='margin:4px 0;'>The GP tree ({len(best.tree.children)} nodes) 'fights' the price action by generating buy signals (gold stars) at key inflection points.</p>"
-                            f"<p style='margin:4px 0;'>As generations progress, the fitness improves from {gen_history[0]['tr_best']:.2f} to {gen_history[-1]['tr_best']:.2f}.</p>"
-                            f"</div>",
-                            unsafe_allow_html=True
-                        )
-            except Exception as e:
-                st.error(f"MOO3 test failed: {e}")
-                import traceback
-                st.code(traceback.format_exc())
+    st.warning(
+        "The repository history previously contained a .env file. Rotate any active "
+        "credentials from that file and review provider activity. Removing the current "
+        "file does not remove historical Git copies."
+    )
 
 
-def _save_settings(edits: dict, sensitive_keys: set):
-    """
-    Write only the *changed* keys back to config/settings.py,
-    preserving the file's structure, comments, and formatting.
-    Sensitive keys go to .env instead.
-    """
-    settings_path = os.path.join(ROOT, "config", "settings.py")
-    env_path = os.path.join(ROOT, ".env")
-
-    # Read the current settings file
-    with open(settings_path, "r", encoding="utf-8") as f:
-        content = f.read()
-
-    updated_content = content
-
-    for key, new_val in edits.items():
-        if key in sensitive_keys:
-            # Write to .env instead
-            _update_env_file(env_path, key, new_val)
-            continue
-
-        # Determine the Python literal representation
-        if isinstance(new_val, bool):
-            literal = "True" if new_val else "False"
-        elif isinstance(new_val, (int, float)):
-            # Remove underscores (e.g., 100_000 -> 100000)
-            literal = str(int(new_val)) if isinstance(new_val, int) else str(float(new_val))
-        elif isinstance(new_val, str):
-            literal = f'"{new_val}"'
-        elif new_val is None:
-            literal = "None"
-        else:
-            literal = repr(new_val)
-
-        # Regex replace: match the assignment line
-        import re
-        pattern = rf'^({key}\s*=\s*).*'
-        replacement = f'\\1{literal}'
-
-        lines = updated_content.split('\n')
-        new_lines = []
-        for line in lines:
-            stripped = line.lstrip()
-            if stripped.startswith(key + ' ') or stripped.startswith(key + '='):
-                indent = line[:len(line) - len(stripped)]
-                new_lines.append(f'{indent}{key} = {literal}')
-            else:
-                new_lines.append(line)
-        updated_content = '\n'.join(new_lines)
-
-    # Write back
-    with open(settings_path, "w", encoding="utf-8") as f:
-        f.write(updated_content)
-
-
-def _update_env_file(env_path: str, key: str, value: str):
-    """Update a key in the .env file, preserving other entries."""
-    if not os.path.exists(env_path):
-        with open(env_path, "w") as f:
-            f.write(f"{key}={value}\n")
-        return
-
-    lines = []
-    found = False
-    with open(env_path, "r") as f:
-        for line in f:
-            if line.strip().startswith(key + "=") or line.strip().startswith(key + "="):
-                lines.append(f"{key}={value}\n")
-                found = True
-            else:
-                lines.append(line)
-
-    if not found:
-        lines.append(f"{key}={value}\n")
-
-    with open(env_path, "w") as f:
-        f.writelines(lines)
-
-
-# ══════════════════════════════════════════════════════════════════════
 # Main Routing
 # ══════════════════════════════════════════════════════════════════════
 
@@ -1197,7 +833,7 @@ def main():
 
     page = st.sidebar.radio(
         "Navigate",
-        options=["🟢 Dashboard", "🧩 Strategies", "🛡️ Risk", "🔬 Backtesting", "⚙️ Admin"],
+        options=["🟢 Dashboard", "🧩 Strategies", "🛡️ Risk", "🧪 Research Lab", "🔬 Backtesting", "⚙️ Admin"],
         index=0,
         help="Switch between dashboard pages",
     )
@@ -1213,6 +849,8 @@ def main():
         page_strategies()
     elif page == "🛡️ Risk":
         page_risk()
+    elif page == "🧪 Research Lab":
+        page_research_lab()
     elif page == "🔬 Backtesting":
         page_backtesting()
     elif page == "⚙️ Admin":

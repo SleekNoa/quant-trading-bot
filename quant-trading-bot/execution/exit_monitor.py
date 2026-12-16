@@ -283,6 +283,7 @@ def run_exit_monitor(
     current_price: float,
     df:            pd.DataFrame,
     position:      Optional[dict] = None,
+    authorization=None,
 ) -> bool:
     """
     Check all exit rules for an open position and sell if any fire.
@@ -302,7 +303,7 @@ def run_exit_monitor(
     True  — an exit was triggered and sell() was called  → main.py should return
     False — no exit rule fired  → main.py continues normally
     """
-    from execution.broker import get_position, sell as broker_sell
+    from execution.broker import get_position, get_order_status, sell as broker_sell
 
     # Fetch position if not provided
     if position is None:
@@ -332,11 +333,14 @@ def run_exit_monitor(
         logger.warning(
             f"[exit] EXIT TRIGGERED for {qty}x {symbol}  —  {exit_reason}"
         )
-        result = broker_sell(symbol)
+        result = broker_sell(symbol, authorization=authorization)
         if result:
+            state = get_order_status(result["order_id"])
             logger.info(
-                f"[exit] Sell order submitted  "
-                f"(qty={qty}  price≈${current_price:.2f})"
+                "[exit] Sell order reconciled: state=%s, filled=%s at %s "
+                "(requested qty=%s, reference price=$%.2f)",
+                state["status"], state["filled_qty"], state["filled_avg_price"],
+                qty, current_price,
             )
         else:
             logger.error("[exit] Sell order failed — check broker logs")

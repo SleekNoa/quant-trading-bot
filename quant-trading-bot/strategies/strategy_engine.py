@@ -135,6 +135,28 @@ def detect_market_regime(df, adx_threshold=25.0):
     return regime
 
 
+def generate_causal_signals(df, adx_threshold=25.0):
+    """Return one ensemble transition event per row using only prior data.
+
+    A BUY/SELL decision is recorded when the ensemble first enters that
+    state. The resulting event is intended for next-bar execution.
+    """
+    result = df.copy()
+    events = [0] * len(result)
+    previous_decision = "HOLD"
+    for i in range(len(result)):
+        history = result.iloc[:i + 1]
+        regime = detect_market_regime(history, adx_threshold)
+        decision, _ = evaluate_strategies(history, regime=regime)
+        if decision == "BUY" and previous_decision != "BUY":
+            events[i] = 1
+        elif decision == "SELL" and previous_decision != "SELL":
+            events[i] = -1
+        previous_decision = decision
+    result["crossover"] = events
+    return result
+
+
 def log_contribution_analysis(report):
     """
     Log a detailed contribution analysis showing how much each strategy

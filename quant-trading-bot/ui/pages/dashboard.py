@@ -11,7 +11,7 @@ from ui.app import cached_get_data, cached_get_account, cached_run_pipeline, GRE
 def _render_single_ticker_dashboard(symbol, account=None):
     """Render dashboard for a single ticker within a tab."""
     with st.spinner(f"Analyzing {symbol}..."):
-        result = cached_run_pipeline(_symbol=symbol)
+        result = cached_run_pipeline(symbol=symbol)
 
     if result is None:
         st.error(f"Failed to load data for {symbol}. Check ticker symbol and API keys.")
@@ -142,15 +142,17 @@ def page_dashboard():
     # Add ticker form
     col1, col2 = st.columns([3, 1])
     with col1:
-        new_ticker = st.text_input("Add Ticker", value="", placeholder="e.g., AAPL, TSLA", key="new_ticker_input")
+        new_ticker = st.text_input("Add Ticker", value="", placeholder="e.g., AAPL, MSFT, NVDA", key="new_ticker_input")
     with col2:
         st.markdown("<br>", unsafe_allow_html=True)
         if st.button("➕ Add", key="add_ticker_btn"):
             if new_ticker.strip():
-                ticker = new_ticker.strip().upper()
-                if ticker not in st.session_state.watchlist:
-                    st.session_state.watchlist.append(ticker)
-                    st.session_state.watchlist = st.session_state.watchlist[-5:]  # Max 5 tickers
+                # Split by comma and process each ticker individually
+                tickers = [t.strip().upper() for t in new_ticker.split(",") if t.strip()]
+                for ticker in tickers:
+                    if ticker not in st.session_state.watchlist:
+                        st.session_state.watchlist.append(ticker)
+                st.session_state.watchlist = st.session_state.watchlist[-5:]  # Max 5 tickers
                 st.rerun()
     
     # Display current watchlist with remove buttons
@@ -160,7 +162,7 @@ def page_dashboard():
         for i, t in enumerate(st.session_state.watchlist):
             with cols[i]:
                 if st.button(f"❌ {t}", key=f"remove_{t}_{i}"):
-                    st.session_state.watchlist.pop(i)
+                    st.session_state.watchlist = [x for j, x in enumerate(st.session_state.watchlist) if j != i]
                     st.rerun()
     
     # Refresh button

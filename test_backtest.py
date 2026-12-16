@@ -11,26 +11,29 @@ import os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "quant-trading-bot"))
 
 def create_test_df(n_rows=500):
-    """Create a test DataFrame with OHLCV data and indicators."""
-    dates = pd.date_range(end="2024-01-01", periods=n_rows, freq="D")
+    """Create deterministic, chronological OHLCV data for research tests."""
+    dates = pd.bdate_range(end="2024-01-01", periods=n_rows)
+    x = np.arange(n_rows, dtype=float)
+    close = 100.0 + 0.04 * x + 7.0 * np.sin(x / 9.0)
+    open_price = close + 0.3 * np.cos(x / 4.0)
     data = {
-        "open": np.random.uniform(100, 150, n_rows),
-        "high": np.random.uniform(150, 200, n_rows),
-        "low": np.random.uniform(80, 120, n_rows),
-        "close": np.random.uniform(100, 150, n_rows),
-        "volume": np.random.uniform(1000000, 5000000, n_rows),
+        "open": open_price,
+        "high": np.maximum(open_price, close) + 1.0,
+        "low": np.minimum(open_price, close) - 1.0,
+        "close": close,
+        "volume": 1_000_000.0 + (x % 17) * 10_000.0,
     }
-    df = pd.DataFrame(data, index=dates)
-    df["high"] = df[["open", "close", "high"]].max(axis=1)
-    df["low"] = df[["open", "close", "low"]].min(axis=1)
-    return df
+    return pd.DataFrame(data, index=dates)
 
 def test_backtest():
     """Test backtest engine."""
     from backtesting.backtester import backtest_engine
     
     df = create_test_df(500)
-    
+    import config.settings as settings
+    original_moo3 = settings.USE_MOO3_PLUGIN
+    settings.USE_MOO3_PLUGIN = False
+
     try:
         result = backtest_engine(df, symbol="TEST", log_trades=False, log_info=False)
         print(f"[OK] Backtest engine ran")
@@ -52,6 +55,8 @@ def test_backtest():
         import traceback
         traceback.print_exc()
         return False
+    finally:
+        settings.USE_MOO3_PLUGIN = original_moo3
 
 def test_walk_forward():
     """Test walk-forward validation."""
@@ -59,14 +64,17 @@ def test_walk_forward():
     
     df = create_test_df(500)
     
-    # Simple strategy function for testing
+    # Causal event signal: a close crossing above its trailing mean.
     def test_strategy(df_slice):
         df_result = df_slice.copy()
-        df_result['crossover'] = 1 if df_slice['close'].iloc[-1] > df_slice['close'].iloc[0] else 0
+        above = df_result['close'] > df_result['close'].rolling(8, min_periods=8).mean()
+        df_result['crossover'] = (above & ~above.shift(1, fill_value=False)).astype(int)
         return df_result
     
     try:
         results, summary = walk_forward_test(df, test_strategy, train_bars=100, test_bars=30)
+        assert summary['folds'] > 0
+        assert all('error' not in fold for fold in results)
         print(f"[OK] Walk-forward test ran")
         print(f"     Folds: {summary['folds']}")
         print(f"     Traded folds: {summary.get('traded_folds', 'N/A')}")

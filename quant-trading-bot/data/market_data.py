@@ -1,8 +1,6 @@
-"""
-data/market_data.py — NOW USING yfinance (unlimited, no key, always fresh)
-=====================================================================
-Replaced Alpha Vantage (rate-limited + stale 2023 data) with yfinance.
-Zero setup. Runs every day with real 2026 data.
+"""Fetch verified provider OHLCV or explicitly requested synthetic data.
+
+Provider errors fail closed; synthetic rows are never an implicit fallback.
 """
 
 # === KEPT (still used) ===
@@ -21,6 +19,10 @@ import certifi
 import ssl
 
 
+class MarketDataError(RuntimeError):
+    """Raised when a real market-data request cannot be verified."""
+
+
 # ... (keep all existing imports)
 
 def get_historical_data(symbol: str = None) -> pd.DataFrame:
@@ -28,7 +30,10 @@ def get_historical_data(symbol: str = None) -> pd.DataFrame:
     Fetch daily OHLCV.
     - If symbol is None → uses SYMBOL from config.settings
     - Otherwise → uses the provided symbol
-    - USE_SIMULATED_DATA = True → forces 500-bar synthetic data (ignores symbol)
+    - USE_SIMULATED_DATA = True → explicitly selects synthetic test data
+
+    A provider error raises MarketDataError. Synthetic data is never used as
+    an implicit fallback, so failed live data cannot masquerade as a signal.
     """
     if USE_SIMULATED_DATA:
         logger.info("[market_data] USE_SIMULATED_DATA=True -> using synthetic 500-bar data")
@@ -54,11 +59,15 @@ def get_historical_data(symbol: str = None) -> pd.DataFrame:
         logger.info(f"yfinance: {len(df):,} fresh bars loaded for {fetch_symbol} "
                     f"({df.index[0].date()} -> {df.index[-1].date()})")
         df.attrs["simulated"] = False
+        df.attrs["source"] = "yfinance"
+        df.attrs["symbol"] = fetch_symbol
         return df
 
     except Exception as e:
-        logger.warning(f"yfinance failed for {fetch_symbol} ({e}) — falling back to simulation")
-        return _simulate()
+        logger.error(f"yfinance failed for {fetch_symbol}; no data returned: {e}")
+        raise MarketDataError(
+            f"Could not load verified market data for {fetch_symbol}"
+        ) from e
 
 # === KEPT EXACTLY AS YOU HAD IT (fallback simulation) ===
 def _simulate() -> pd.DataFrame:
@@ -96,4 +105,5 @@ def _simulate() -> pd.DataFrame:
         "4. close": "close", "5. volume": "volume"
     })
     df.attrs["simulated"] = True
+    df.attrs["source"] = "synthetic"
     return df

@@ -6,24 +6,24 @@ import pandas as pd
 import numpy as np
 import sys
 import os
+import traceback
 
 # Add the quant-trading-bot subdirectory to path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "quant-trading-bot"))
 
 def create_test_df(n_rows=100):
-    """Create a test DataFrame with OHLCV data."""
-    dates = pd.date_range(end="2024-01-01", periods=n_rows, freq="D")
-    data = {
-        "open": np.random.uniform(100, 150, n_rows),
-        "high": np.random.uniform(150, 200, n_rows),
-        "low": np.random.uniform(80, 120, n_rows),
-        "close": np.random.uniform(100, 150, n_rows),
-        "volume": np.random.uniform(1000000, 5000000, n_rows),
-    }
-    df = pd.DataFrame(data, index=dates)
-    df["high"] = df[["open", "close", "high"]].max(axis=1)
-    df["low"] = df[["open", "close", "low"]].min(axis=1)
-    return df
+    """Create deterministic chronological OHLCV data."""
+    dates = pd.bdate_range(end="2024-01-01", periods=n_rows)
+    x = np.arange(n_rows, dtype=float)
+    close = 100.0 + 0.08 * x + 4.0 * np.sin(x / 7.0)
+    open_price = close + 0.2 * np.cos(x / 3.0)
+    return pd.DataFrame({
+        "open": open_price,
+        "high": np.maximum(open_price, close) + 1.0,
+        "low": np.minimum(open_price, close) - 1.0,
+        "close": close,
+        "volume": 1_000_000.0 + (x % 13) * 12_000.0,
+    }, index=dates)
 
 def test_strategy_engine():
     """Test strategy engine evaluation."""

@@ -12,14 +12,17 @@ def test_offline_pipeline():
     """Test the bot pipeline with simulated data."""
     # Temporarily enable simulated data
     import config.settings as settings
-    original_sim = settings.USE_SIMULATED_DATA
+    original_values = {
+        "USE_SIMULATED_DATA": settings.USE_SIMULATED_DATA,
+        "USE_MULTI_TICKER": settings.USE_MULTI_TICKER,
+        "ALPACA_API_KEY": settings.ALPACA_API_KEY,
+        "USE_MOO3_PLUGIN": settings.USE_MOO3_PLUGIN,
+    }
     settings.USE_SIMULATED_DATA = True
-    
-    # Disable multi-ticker for faster testing
     settings.USE_MULTI_TICKER = False
-    
-    # Disable Alpaca for testing
     settings.ALPACA_API_KEY = ""
+    # This pipeline smoke test does not load generated pickle model artifacts.
+    settings.USE_MOO3_PLUGIN = False
     
     try:
         from data.market_data import get_historical_data
@@ -64,8 +67,9 @@ def test_offline_pipeline():
         traceback.print_exc()
         return False
     finally:
-        # Restore original settings
-        settings.USE_SIMULATED_DATA = original_sim
+        # Restore every process-global setting changed by this smoke test.
+        for name, value in original_values.items():
+            setattr(settings, name, value)
 
 if __name__ == "__main__":
     success = test_offline_pipeline()

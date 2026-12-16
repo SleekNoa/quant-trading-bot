@@ -47,6 +47,10 @@ def fetch_ticker_safe(
             )
             return None
 
+        if bool(df.attrs.get("simulated", False)):
+            logger.warning(f"           {ticker}: skipped - provider marked data as simulated")
+            return None
+
         # Reject simulated/stale data - last bar must be within 90 days
         last_date = pd.Timestamp(df.index[-1]).to_pydatetime().replace(tzinfo=None)
         cutoff    = datetime.now() - timedelta(days=_STALENESS_DAYS)

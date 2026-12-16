@@ -130,6 +130,11 @@ USE_OBV_FILTER = True
 # False = live data via yfinance / Alpha Vantage     (real OHLCV)
 USE_SIMULATED_DATA = False
 
+# Research runs never submit orders. Broker execution remains disabled until
+# explicitly enabled and the selected strategy is listed as approved.
+EXECUTION_ENABLED = False
+APPROVED_STRATEGIES: tuple[str, ...] = ()
+
 # Legacy flag used by some modules — kept for backward compatibility
 SHOW_ZSCORE_IN_PROB = True
 
@@ -139,6 +144,8 @@ SHOW_ZSCORE_IN_PROB = True
 
 INITIAL_CAPITAL  = 100_000   # starting paper-trade capital ($)
 RISK_PERCENT     = 0.01     # legacy flat-risk fallback (1% of balance per trade)
+BACKTEST_SLIPPAGE_BPS = 5.0  # modeled per-side slippage; replace with measured fills
+BACKTEST_COMMISSION_BPS = 0.0
 
 # ══════════════════════════════════════════════════════════════════════════════
 # 7.  VaR / CVaR Position Sizing

@@ -5,9 +5,9 @@ Rolling out-of-sample validation that enforces strict information-set
 discipline across every fold.
 
 The core principle is simple but critical:
-    • Train window → strategy is applied (parameters never change between folds)
-    • Test window  → strategy is re-applied on completely unseen data
-    • No information from the test window is ever used to tune the train window
+    * Train window -> strategy is applied (parameters never change between folds)
+    * Test window  -> strategy is re-applied on completely unseen data
+    * No information from the test window is ever used to tune the train window
 
 This prevents the lookahead bias that inflates most published backtests.
 
@@ -37,12 +37,21 @@ Usage
 
 from __future__ import annotations
 
+import inspect
 import numpy as np
 import pandas as pd
 from typing import Callable, Optional
 
 SEP  = "=" * 70
 SEP2 = "-" * 70
+
+
+def _writable_int_array(values) -> np.ndarray:
+    """Make an owned, writable integer signal array from pandas-backed data."""
+    result = np.array(values, dtype=int, copy=True)
+    if not result.flags.writeable:
+        raise RuntimeError("Walk-forward execution signals must be writable")
+    return result
 
 
 # ── Core rolling walk-forward engine ──────────────────────────────────────────
@@ -75,18 +84,29 @@ def walk_forward_test(
 
     Notes
     -----
-    The strategy_func is applied identically to both the train slice (to
-    warm up indicators that need a lookback, e.g. MACD) and the test slice.
-    The train slice result is discarded; only the test slice result is
-    evaluated.  This matches the Deep et al. protocol.
+    The strategy function receives the chronological train + test history
+    through the end of the test fold. It must produce one causal signal per
+    input row. Only signals and prices in the test interval are evaluated.
     """
-    # ── Import the backtester ─────────────────────────────────────────────────
-    # Try the newer backtest_engine first; fall back to the original backtest()
-    _backtest = _resolve_backtest()
-
-    # ── Validate inputs ───────────────────────────────────────────────────────
+    # Validate fold sizes before resolving the simulator so invalid inputs fail
+    # immediately rather than entering a non-advancing fold loop.
+    if not isinstance(train_bars, (int, np.integer)) or isinstance(train_bars, bool) or train_bars <= 0:
+        raise ValueError("train_bars must be a positive integer")
+    if not isinstance(test_bars, (int, np.integer)) or isinstance(test_bars, bool) or test_bars <= 0:
+        raise ValueError("test_bars must be a positive integer")
     if step_bars is None:
         step_bars = test_bars
+    if not isinstance(step_bars, (int, np.integer)) or isinstance(step_bars, bool) or step_bars <= 0:
+        raise ValueError("step_bars must be a positive integer")
+    if not isinstance(df, pd.DataFrame):
+        raise TypeError("df must be a pandas DataFrame")
+    if not isinstance(df.index, pd.DatetimeIndex):
+        raise ValueError("df index must be a DatetimeIndex")
+    if not df.index.is_monotonic_increasing or not df.index.is_unique:
+        raise ValueError("df index must be strictly chronological and unique")
+
+    # Try the newer backtest_engine first; fall back to the original backtest().
+    _backtest = _resolve_backtest()
 
     required = train_bars + test_bars
     if len(df) < required:
@@ -109,8 +129,9 @@ def walk_forward_test(
     while start + train_bars + test_bars <= len(df):
         fold_n += 1
 
-        train_slice = df.iloc[start : start + train_bars].copy()
-        test_slice  = df.iloc[start + train_bars : start + train_bars + test_bars].copy()
+        train_end = start + train_bars
+        test_end = train_end + test_bars
+        history_through_test = df.iloc[start:test_end].copy()
 
         fold_meta = {
             "fold":        fold_n,
@@ -122,15 +143,27 @@ def walk_forward_test(
             "test_bars":   test_bars,
         }
 
-        # ── Apply strategy to TRAIN (warms up indicators, result discarded) ──
+        # Compute signals on the full causal history so test indicators can
+        # warm up on training bars. Built-in strategy generators calculate
+        # each row from current and prior data only.
         try:
-            strategy_func(train_slice)
-        except Exception:
-            pass  # Train-slice application failure is non-fatal
-
-        # ── Apply strategy to TEST (out-of-sample) ────────────────────────────
-        try:
-            test_signals = strategy_func(test_slice)
+            generated = strategy_func(history_through_test)
+            if not isinstance(generated, pd.DataFrame):
+                raise TypeError("strategy_func must return a DataFrame")
+            if "crossover" not in generated.columns:
+                raise ValueError("strategy_func result must include 'crossover'")
+            if not generated.index.equals(history_through_test.index):
+                raise ValueError("strategy_func must preserve input index and row order")
+            test_signals = generated.iloc[train_bars:train_bars + test_bars].copy()
+            # Each test fold starts with no carried position. A signal known at
+            # the final training close may enter at the first test bar's open;
+            # subsequent signals execute at the next test bar's open.
+            execution_signals = _writable_int_array(
+                generated["crossover"].shift(1).iloc[
+                    train_bars:train_bars + test_bars
+                ].fillna(0)
+            )
+            test_signals["execution_signal"] = execution_signals
         except Exception as exc:
             fold_meta["error"] = f"strategy_func failed: {exc}"
             results.append(fold_meta)
@@ -139,7 +172,17 @@ def walk_forward_test(
 
         # ── Backtest strictly on the test window ──────────────────────────────
         try:
-            fold_result = _backtest(test_signals)
+            sizing_history = df.iloc[start:train_end].copy()
+            parameters = inspect.signature(_backtest).parameters.values()
+            accepts_sizing_history = any(
+                parameter.name == "sizing_history"
+                or parameter.kind == inspect.Parameter.VAR_KEYWORD
+                for parameter in parameters
+            )
+            if accepts_sizing_history:
+                fold_result = _backtest(test_signals, sizing_history=sizing_history)
+            else:
+                fold_result = _backtest(test_signals)
         except Exception as exc:
             fold_meta["error"] = f"backtest failed: {exc}"
             results.append(fold_meta)

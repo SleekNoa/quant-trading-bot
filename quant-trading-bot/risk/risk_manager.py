@@ -130,7 +130,7 @@ def calculate_position_size(balance: float, price: float,
         dollar_exposure = shares * price
         pct_of_portfolio = dollar_exposure / balance * 100
         logger.info(
-            f"[risk] VaR sizing → {shares} shares  "
+            f"[risk] VaR sizing -> {shares} shares  "
             f"(${dollar_exposure:,.0f}  =  {pct_of_portfolio:.1f}% of portfolio)"
         )
 
@@ -158,11 +158,18 @@ def check_drawdown_circuit_breaker(account_equity: float,
     Returns True if trading should be HALTED (drawdown limit breached).
     Returns False if trading is ALLOWED.
     """
-    if peak_equity is None:
-        peak_equity = INITIAL_CAPITAL
-
-    if peak_equity <= 0:
-        return False
+    try:
+        account_equity = float(account_equity)
+        peak_equity = float(peak_equity) if peak_equity is not None else float("nan")
+    except (TypeError, ValueError):
+        logger.error("[risk] Invalid equity value; fail-closed circuit breaker engaged")
+        return True
+    if not np.isfinite(account_equity) or account_equity <= 0:
+        logger.error("[risk] Invalid account equity; fail-closed circuit breaker engaged")
+        return True
+    if peak_equity is None or not np.isfinite(peak_equity) or peak_equity <= 0:
+        logger.error("[risk] Invalid equity high-water mark; fail-closed circuit breaker engaged")
+        return True
 
     drawdown = (account_equity - peak_equity) / peak_equity
     if drawdown <= -MAX_PORTFOLIO_DRAWDOWN_PCT:
@@ -184,8 +191,15 @@ def check_daily_loss_limit(daily_pnl: float, account_equity: float) -> bool:
 
     Returns True if trading should HALT for the day.
     """
-    if account_equity <= 0:
-        return False
+    try:
+        account_equity = float(account_equity)
+        daily_pnl = float(daily_pnl)
+    except (TypeError, ValueError):
+        logger.error("[risk] Invalid daily equity or P&L; fail-closed daily loss limit engaged")
+        return True
+    if not np.isfinite(account_equity) or account_equity <= 0 or not np.isfinite(daily_pnl):
+        logger.error("[risk] Invalid daily equity or P&L; fail-closed daily loss limit engaged")
+        return True
 
     daily_pnl_pct = daily_pnl / account_equity
     if daily_pnl_pct <= -DAILY_LOSS_LIMIT_PCT:

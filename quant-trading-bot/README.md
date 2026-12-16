@@ -1,13 +1,56 @@
-# QuantBot — Self-Evolving Multi-Strategy Paper Trading Bot
+# QuantBot — Research-First Quantitative Strategy Platform
 
-## Quick Start
+QuantBot separates strategy research from broker execution. The research
+runner evaluates built-in candidate strategies across multiple US equity and
+ETF symbols with rolling walk-forward folds and stores a JSON experiment
+report. Research results are never submitted to a broker. Broker execution
+defaults to disabled and requires an explicit approved-strategy entry.
 
-### 1. Install dependencies
+## Research a Universe
+
+From this directory, install dependencies and run a small universe experiment:
+
+```bash
+pip install -r requirements.txt
+python -m research.run --limit 20 --train-bars 252 --test-bars 63
+```
+
+The command fetches verified market data, evaluates the built-in strategies
+over each eligible symbol, and writes a report under `research/runs/`. The
+report records the selected symbols, data fingerprints, fold periods, summary
+metrics, and skipped symbols. Synthetic data is excluded from research by
+default. To choose symbols or strategies explicitly:
+
+```bash
+python -m research.run --symbols SPY,QQQ,AAPL,MSFT --strategies macd,rsi,sma
+```
+
+Available strategy names are `sma`, `rsi`, `macd`, `bollinger`,
+`stochastic`, and `directional_change`. Results are labeled `research_only`;
+there is no automatic promotion or broker connection in the research runner.
+
+## Broker Execution
+
+Broker execution is disabled by default. The runtime requires
+`QUANTBOT_EXECUTION_ENABLED=true` and an explicit strategy entry in
+`QUANTBOT_APPROVED_STRATEGIES` before the existing paper-trading path can
+submit orders. The broker always uses Alpaca paper mode. The runtime also
+rejects simulated, unverified, or stale data and checks daily loss and a
+persisted account high-water mark. Research performance does not automatically
+approve a strategy for deployment.
+
+## Existing Application
+
+### Install dependencies
 ```bash
 pip install -r requirements.txt
 ```
 
-### 2. Add API keys to `.env`
+### Configure optional paper-broker credentials
+
+Set these in your shell environment or in a local ignored `.env` file. Never
+commit credential values.
+
 ```
 ALPHAVANTAGE_API_KEY=your_key   # alphavantage.co — free, no card
 ALPACA_API_KEY=your_key         # app.alpaca.markets → Paper Trading
@@ -26,7 +69,9 @@ The bot scans 284 tickers and executes on the best signal:
 python main.py
 ```
 
-No keys? It runs on simulated data automatically.
+Without a market-data provider response, data loading fails closed. For
+offline experiments, explicitly set `USE_SIMULATED_DATA = True`; simulated
+data cannot pass the broker execution gate.
 
 ---
 
@@ -167,6 +212,28 @@ python quant-trading-bot/genetic/run_genetic.py --pop 50 --gens 50
 
 ## Workflow
 
-**Phase 1 — Backtest** · Test on historical data with walk-forward validation  
-**Phase 2 — Paper trade** · Run via Alpaca paper account for 2–4 weeks  
-**Phase 3 — Live trade** · Start with small position, scale gradually
+- **Phase 1 — Research:** Reproducible multi-symbol walk-forward experiments.
+- **Phase 2 — Paper trade:** Only explicitly approved strategies, after validation.
+- **Phase 3 — Live execution:** Future stage; requires separate operational and risk review.
+
+## Phase 1 safety controls
+
+- Provider failures raise an error; synthetic data is used only when explicitly
+  enabled and is marked in the returned frame and dashboard.
+- Paper execution defaults to disabled. To enable the existing paper path,
+  configure `QUANTBOT_EXECUTION_ENABLED=true` and set
+  `QUANTBOT_APPROVED_STRATEGIES=ensemble` in the process environment. The
+  Streamlit Admin page is read-only and never displays credentials.
+- The broker adapter always connects to Alpaca's paper endpoint. No live mode
+  is available through runtime configuration.
+- `.dockerignore` excludes `.env`, Git metadata, caches, and local research/risk
+  artifacts from Docker build contexts.
+- A credential-bearing `.env` file existed in prior Git history. Rotate any
+  credentials that may still be active and review provider activity. See
+  [SECURITY.md](SECURITY.md); this repository change does not rewrite history.
+
+Run the focused regression checks with:
+
+```bash
+python test_phase1_safety.py
+```
