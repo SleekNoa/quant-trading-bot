@@ -1,0 +1,621 @@
+/* ===========================================================================
+   QuantBot UI Theme — Green/Gold on Dark Teal Navy
+   ===========================================================================*/
+
+/* Color Palette (from Streamlit dashboard) */
+:root {
+    --green: #00FF7F;      /* Neon green - success, buy, primary actions */
+    --gold: #FFD700;       /* Gold - warnings, accents */
+    --dark-navy: #0A192F;  /* Darkest teal navy - page background */
+    --teal: #172A45;       /* Teal navy - cards, sidebar */
+    --dark-teal: #0F2640;  /* Slightly lighter teal - secondary elements */
+    --text-light: #cad0d6; /* Main text color */
+    --text-muted: #888888;  /* Muted text */
+    --red: #FF4444;        /* Red - sell, errors */
+    --border-radius: 8px;
+}
+
+/* Reset & Base */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--dark-navy);
+    color: var(--text-light);
+    overflow-x: hidden;
+}
+
+/* Sidebar */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 240px;
+    height: 100vh;
+    background-color: var(--teal);
+    border-right: 1px solid var(--dark-teal);
+    padding-top: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-header {
+    padding: 0 20px 20px;
+    border-bottom: 1px solid var(--dark-teal);
+    margin-bottom: 20px;
+}
+
+.logo {
+    color: var(--green);
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.nav-menu {
+    list-style: none;
+    flex: 1;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px;
+    margin: 4px 12px;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text-light);
+}
+
+.nav-item:hover {
+    background-color: var(--dark-teal);
+    color: var(--green);
+}
+
+.nav-item.active {
+    background-color: var(--dark-teal);
+    color: var(--green);
+    border-left: 3px solid var(--green);
+}
+
+.nav-icon {
+    font-size: 18px;
+}
+
+.sidebar-footer {
+    padding: 20px;
+    border-top: 1px solid var(--dark-teal);
+    text-align: center;
+}
+
+.version {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+/* Main Content */
+.main-content {
+    margin-left: 240px;
+    padding: 24px;
+    min-height: 100vh;
+}
+
+/* Top Bar */
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--dark-teal);
+}
+
+.top-bar h1 {
+    color: var(--green);
+    font-size: 28px;
+}
+
+.top-bar-actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.input-text {
+    background-color: var(--dark-teal);
+    border: 1px solid var(--green);
+    color: var(--text-light);
+    padding: 8px 12px;
+    border-radius: var(--border-radius);
+    font-size: 14px;
+    width: 100px;
+}
+
+.input-text.small {
+    width: 80px;
+    font-size: 16px;
+    text-align: center;
+}
+
+.input-text:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 8px var(--gold);
+}
+
+.input-select {
+    background-color: var(--dark-teal);
+    border: 1px solid var(--green);
+    color: var(--text-light);
+    padding: 8px 12px;
+    border-radius: var(--border-radius);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.input-select:focus {
+    outline: none;
+    border-color: var(--gold);
+}
+
+/* Buttons */
+.btn {
+    padding: 8px 16px;
+    border-radius: var(--border-radius);
+    border: 1px solid var(--green);
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn:hover {
+    background-color: var(--green);
+    color: var(--dark-navy);
+}
+
+.btn-secondary {
+    background-color: var(--dark-teal);
+    color: var(--text-light);
+    border-color: var(--gold);
+}
+
+.btn-secondary:hover {
+    background-color: var(--gold);
+    color: var(--dark-navy);
+}
+
+.btn-save {
+    background-color: var(--green);
+    color: var(--dark-navy);
+    font-weight: bold;
+    border: 2px solid var(--gold);
+}
+
+.btn-save:hover {
+    background-color: var(--gold);
+    color: var(--dark-navy);
+    box-shadow: 0 0 12px var(--gold);
+}
+
+/* Metrics Grid */
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.metric-card {
+    background-color: var(--teal);
+    border: 1px solid var(--dark-teal);
+    border-radius: var(--border-radius);
+    padding: 16px;
+    text-align: center;
+    transition: border-color 0.2s;
+}
+
+.metric-card:hover {
+    border-color: var(--green);
+}
+
+.metric-label {
+    color: var(--text-muted);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+
+.metric-value {
+    color: var(--text-light);
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.metric-change {
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+.positive {
+    color: var(--green) !important;
+}
+
+.negative {
+    color: var(--red) !important;
+}
+
+/* Decision Section */
+.decision-section {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.decision-card {
+    background-color: var(--teal);
+    border: 1px solid var(--dark-teal);
+    border-radius: var(--border-radius);
+    padding: 16px;
+    text-align: center;
+}
+
+.decision-card.highlight-buy {
+    border-color: var(--green);
+    box-shadow: 0 0 16px rgba(0, 255, 127, 0.3);
+}
+
+.decision-card.highlight-sell {
+    border-color: var(--red);
+    box-shadow: 0 0 16px rgba(255, 68, 68, 0.3);
+}
+
+.decision-label {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.decision-value {
+    color: var(--text-light);
+    font-size: 32px;
+    font-weight: bold;
+}
+
+.decision-delta {
+    color: var(--gold);
+    font-size: 14px;
+    margin-top: 4px;
+}
+
+/* Votes Summary */
+.votes-summary {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin-bottom: 24px;
+    padding: 12px 24px;
+    background-color: var(--teal);
+    border-radius: var(--border-radius);
+    border: 1px solid var(--dark-teal);
+}
+
+.vote-buy { color: var(--green); font-weight: bold; }
+.vote-sell { color: var(--red); font-weight: bold; }
+.vote-hold { color: var(--gold); font-weight: bold; }
+
+/* Sections */
+.section {
+    background-color: var(--teal);
+    border: 1px solid var(--dark-teal);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    margin-bottom: 24px;
+}
+
+.section h2 {
+    color: var(--gold);
+    font-size: 20px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--dark-teal);
+    padding-bottom: 8px;
+}
+
+/* Info Banner */
+.info-banner {
+    background-color: var(--dark-teal);
+    border: 1px solid var(--gold);
+    border-radius: var(--border-radius);
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    color: var(--text-light);
+    font-size: 14px;
+}
+
+.info-icon {
+    color: var(--gold);
+    margin-right: 8px;
+    font-weight: bold;
+}
+
+/* Warning Banner */
+.warning-banner {
+    background-color: rgba(255, 215, 0, 0.1);
+    border: 2px solid var(--gold);
+    border-radius: var(--border-radius);
+    padding: 16px;
+    margin-bottom: 24px;
+    color: var(--text-light);
+}
+
+.warning-icon {
+    color: var(--gold);
+    margin-right: 8px;
+    font-weight: bold;
+}
+
+/* Tables */
+.signals-table, .performance-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: var(--dark-teal);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+}
+
+.signals-table th, .signals-table td,
+.performance-table th, .performance-table td {
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--dark-navy);
+}
+
+.signals-table th, .performance-table th {
+    background-color: var(--teal);
+    color: var(--gold);
+    font-weight: bold;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.signals-table tbody tr:hover,
+.performance-table tbody tr:hover {
+    background-color: var(--teal);
+}
+
+.signal-buy { color: var(--green); font-weight: bold; }
+.signal-sell { color: var(--red); font-weight: bold; }
+.signal-hold { color: var(--text-muted); font-weight: bold; }
+
+.performance-table .positive { color: var(--green); }
+.performance-table .negative { color: var(--red); }
+
+/* Chart Section */
+.chart-section {
+    background-color: var(--teal);
+    border: 1px solid var(--dark-teal);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    margin-bottom: 24px;
+}
+
+.chart-section h2 {
+    color: var(--gold);
+    font-size: 20px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--dark-teal);
+    padding-bottom: 8px;
+}
+
+.chart-placeholder {
+    width: 100%;
+    height: 350px;
+    background-color: var(--dark-teal);
+    border: 2px dashed var(--green);
+    border-radius: var(--border-radius);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--text-muted);
+}
+
+.chart-placeholder:hover {
+    border-color: var(--gold);
+    background-color: rgba(0, 255, 127, 0.05);
+}
+
+.chart-overlay span {
+    font-size: 14px;
+}
+
+.chart-overlay span:last-child {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+/* Config Sections */
+.config-section {
+    background-color: var(--teal);
+    border: 1px solid var(--dark-teal);
+    border-radius: var(--border-radius);
+    margin-bottom: 16px;
+    overflow: hidden;
+}
+
+.config-section summary {
+    background-color: var(--dark-teal);
+    color: var(--gold);
+    padding: 14px 20px;
+    cursor: pointer;
+    font-weight: bold;
+    user-select: none;
+}
+
+.config-section[open] summary {
+    color: var(--green);
+}
+
+.config-section[open] summary::before {
+    content: "▼ ";
+}
+
+.config-section summary::before {
+    content: "▶ ";
+}
+
+.config-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    padding: 20px;
+}
+
+.config-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.config-field label {
+    color: var(--text-light);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.config-field input, .config-field select {
+    width: 100%;
+}
+
+.slider {
+    width: 100%;
+    margin: 8px 0;
+}
+
+.slider-value {
+    color: var(--gold);
+    font-weight: bold;
+    font-size: 13px;
+    text-align: right;
+}
+
+.checkbox-wrapper {
+    display: flex;
+    justify-content: flex-start;
+}
+
+.checkbox-wrapper input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}
+
+/* Save Section */
+.save-section {
+    margin-top: 24px;
+    text-align: center;
+    padding: 20px;
+    background-color: var(--dark-teal);
+    border-radius: var(--border-radius);
+    border: 1px solid var(--dark-navy);
+}
+
+/* Confirm Dialog */
+.confirm-dialog {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.confirm-content {
+    background-color: var(--teal);
+    border: 2px solid var(--gold);
+    border-radius: var(--border-radius);
+    padding: 24px;
+    width: 400px;
+    text-align: center;
+}
+
+.confirm-content h3 {
+    color: var(--gold);
+    margin-bottom: 16px;
+}
+
+.confirm-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.hidden {
+    display: none;
+}
+
+/* Status Cards */
+.status-section {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.status-card {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-radius: var(--border-radius);
+    font-weight: 500;
+}
+
+.status-card.positive {
+    background-color: rgba(0, 255, 127, 0.1);
+    border: 1px solid var(--green);
+}
+
+.status-card.negative {
+    background-color: rgba(255, 68, 68, 0.1);
+    border: 1px solid var(--red);
+}
+
+.status-icon {
+    font-size: 20px;
+}
+
+/* JSON Output */
+.json-output {
+    background-color: var(--dark-teal);
+    border: 1px solid var(--dark-navy);
+    border-radius: var(--border-radius);
+    padding: 16px;
+    overflow-x: auto;
+}
+
+.json-output pre {
+    color: var(--text-light);
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* Timestamp */
+.timestamp {
+    color: var(--text-muted);
+    font-size: 13px;
+}

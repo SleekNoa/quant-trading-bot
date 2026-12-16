@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuantBot — Strategies</title>
+    <link rel="stylesheet" href="assets/styles.css">
+    <script src="assets/charts.js" defer></script>
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <span class="logo">📊 QuantBot</span>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <span class="nav-icon">📊</span>
+                <span>Dashboard</span>
+            </li>
+            <li class="nav-item active">
+                <span class="nav-icon">🧩</span>
+                <span>Strategies</span>
+            </li>
+            <li class="nav-item">
+                <span class="nav-icon">🛡️</span>
+                <span>Risk</span>
+            </li>
+            <li class="nav-item">
+                <span class="nav-icon">🔬</span>
+                <span>Backtesting</span>
+            </li>
+            <li class="nav-item">
+                <span class="nav-icon">⚙️</span>
+                <span>Admin</span>
+            </li>
+        </ul>
+        <div class="sidebar-footer">
+            <span class="version">v1.0</span>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <h1>🧩 Strategy Performance</h1>
+            <div class="top-bar-actions">
+                <input type="text" value="NVDA" class="input-text small">
+            </div>
+        </header>
+
+        <!-- Performance Table -->
+        <section class="table-section">
+            <table class="performance-table">
+                <thead>
+                    <tr>
+                        <th>Strategy</th>
+                        <th>Return %</th>
+                        <th>Alpha %</th>
+                        <th>Sharpe</th>
+                        <th>Max DD %</th>
+                        <th>Win Rate %</th>
+                        <th>Trades</th>
+                        <th>Avg Trade %</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>MOO3</td>
+                        <td class="positive">+42.3%</td>
+                        <td class="positive">+15.2%</td>
+                        <td>1.80</td>
+                        <td>-12.4%</td>
+                        <td>58.5%</td>
+                        <td>142</td>
+                        <td>+8.45%</td>
+                    </tr>
+                    <tr>
+                        <td>DirectionalChange</td>
+                        <td class="positive">+38.1%</td>
+                        <td class="positive">+11.0%</td>
+                        <td>1.45</td>
+                        <td>-15.2%</td>
+                        <td>52.3%</td>
+                        <td>98</td>
+                        <td>+7.12%</td>
+                    </tr>
+                    <tr>
+                        <td>MACD</td>
+                        <td class="positive">+25.6%</td>
+                        <td class="positive">-1.5%</td>
+                        <td>0.92</td>
+                        <td>-22.1%</td>
+                        <td>45.7%</td>
+                        <td>167</td>
+                        <td>+3.89%</td>
+                    </tr>
+                    <tr>
+                        <td>SMA</td>
+                        <td class="positive">+22.8%</td>
+                        <td class="positive">-4.3%</td>
+                        <td>0.87</td>
+                        <td>-28.5%</td>
+                        <td>42.1%</td>
+                        <td>89</td>
+                        <td>+4.21%</td>
+                    </tr>
+                    <tr>
+                        <td>RSI</td>
+                        <td class="negative">-3.2%</td>
+                        <td class="negative">-10.3%</td>
+                        <td>0.31</td>
+                        <td>-18.7%</td>
+                        <td>38.9%</td>
+                        <td>203</td>
+                        <td>-1.12%</td>
+                    </tr>
+                    <tr>
+                        <td>Bollinger</td>
+                        <td class="negative">-5.7%</td>
+                        <td class="negative">-12.8%</td>
+                        <td>0.22</td>
+                        <td>-25.3%</td>
+                        <td>36.4%</td>
+                        <td>178</td>
+                        <td>-1.87%</td>
+                    </tr>
+                    <tr>
+                        <td>Stochastic</td>
+                        <td class="negative">-8.4%</td>
+                        <td class="negative">-15.5%</td>
+                        <td>0.15</td>
+                        <td>-22.8%</td>
+                        <td>34.2%</td>
+                        <td>156</td>
+                        <td>-2.15%</td>
+                    </tr>
+                    <tr>
+                        <td>OBV</td>
+                        <td class="negative">-1.8%</td>
+                        <td class="negative">-8.9%</td>
+                        <td>-0.05</td>
+                        <td>-19.2%</td>
+                        <td>33.1%</td>
+                        <td>134</td>
+                        <td>-0.87%</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Sharpe Comparison Chart -->
+        <section class="chart-section">
+            <h2>📊 Strategy Sharpe Ratio Comparison</h2>
+            <div class="chart-placeholder" id="sharpe-chart">
+                <div class="chart-overlay">
+                    <span>📈 Plotly Bar Chart: Sharpe Ratios</span>
+                    <span>Sorted by performance (highest to lowest)</span>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

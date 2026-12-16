@@ -8,3 +8,6 @@ matplotlib
 yfinance
 scikit-learn
 pytz
+streamlit
+plotly
+psutil

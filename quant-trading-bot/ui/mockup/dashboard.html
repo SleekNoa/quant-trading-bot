@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuantBot — Trading Dashboard</title>
+    <link rel="stylesheet" href="assets/styles.css">
+    <script src="assets/charts.js" defer></script>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <span class="logo">📊 QuantBot</span>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item active">
+                <span class="nav-icon">📊</span>
+                <span>Dashboard</span>
+            </li>
+            <li class="nav-item">
+                <span class="nav-icon">🧩</span>
+                <span>Strategies</span>
+            </li>
+            <li class="nav-item">
+                <span class="nav-icon">🛡️</span>
+                <span>Risk</span>
+            </li>
+            <li class="nav-item">
+                <span class="nav-icon">🔬</span>
+                <span>Backtesting</span>
+            </li>
+            <li class="nav-item">
+                <span class="nav-icon">⚙️</span>
+                <span>Admin</span>
+            </li>
+        </ul>
+        <div class="sidebar-footer">
+            <span class="version">v1.0</span>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Bar -->
+        <header class="top-bar">
+            <h1>📊 QuantBot — Trading Dashboard</h1>
+            <div class="top-bar-actions">
+                <span class="timestamp">Local time: Dec 15, 2026 16:25:56</span>
+                <button class="btn btn-secondary">🔄 Refresh Data</button>
+            </div>
+        </header>
+
+        <!-- Account Summary Metrics -->
+        <section class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-label">Equity</div>
+                <div class="metric-value">$99,917.25</div>
+                <div class="metric-change positive">+1.7%</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Cash</div>
+                <div class="metric-value">$90,117.25</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Buying Power</div>
+                <div class="metric-value">$387,909.00</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Portfolio Value</div>
+                <div class="metric-value">$99,917.25</div>
+            </div>
+        </section>
+
+        <!-- Symbol Input + Status Alert -->
+        <div class="section">
+            <div class="info-banner">
+                <span class="info-icon">⚠️</span>
+                Multi-ticker mode is ON — the engine will scan and auto-select the best ticker before execution.
+            </div>
+            <div class="symbol-input-group">
+                <label for="symbol-input" class="input-label">Symbol (for preview)</label>
+                <input type="text" id="symbol-input" class="input-text" value="NVDA">
+            </div>
+        </div>
+
+        <!-- Decision Overview -->
+        <section class="decision-section">
+            <div class="decision-card">
+                <div class="decision-label">NVDA Price</div>
+                <div class="decision-value">$85.42</div>
+            </div>
+            <div class="decision-card highlight-buy">
+                <div class="decision-label">Engine Decision</div>
+                <div class="decision-value">BUY</div>
+                <div class="decision-delta">Score: +3.20</div>
+            </div>
+            <div class="decision-card">
+                <div class="decision-label">Market Regime</div>
+                <div class="decision-value">TRENDING</div>
+            </div>
+        </section>
+
+        <!-- Votes Summary -->
+        <div class="votes-summary">
+            <span class="vote-buy">📈 BUY=3</span>
+            <span class="vote-sell">📉 SELL=2</span>
+            <span class="vote-hold">⚖️ HOLD=2</span>
+        </div>
+
+        <!-- Strategy Signals Table -->
+        <section class="signals-section">
+            <h2>📈 Strategy Signals (Latest Bar)</h2>
+            <table class="signals-table">
+                <thead>
+                    <tr>
+                        <th>Strategy</th>
+                        <th>Signal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>MACD</td>
+                        <td class="signal-buy">BUY</td>
+                    </tr>
+                    <tr>
+                        <td>RSI</td>
+                        <td class="signal-sell">SELL</td>
+                    </tr>
+                    <tr>
+                        <td>Bollinger</td>
+                        <td class="signal-hold">HOLD</td>
+                    </tr>
+                    <tr>
+                        <td>Stochastic</td>
+                        <td class="signal-buy">BUY</td>
+                    </tr>
+                    <tr>
+                        <td>SMA</td>
+                        <td class="signal-buy">BUY</td>
+                    </tr>
+                    <tr>
+                        <td>DirectionalChange</td>
+                        <td class="signal-buy">BUY</td>
+                    </tr>
+                    <tr>
+                        <td>OBV</td>
+                        <td class="signal-hold">HOLD</td>
+                    </tr>
+                    <tr>
+                        <td>MOO3</td>
+                        <td class="signal-buy">BUY</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Probability Gate -->
+        <section class="probability-section">
+            <h2>🎯 Signal Quality Gate (Logistic Model)</h2>
+            <div class="probability-grid">
+                <div class="metric-card">
+                    <div class="metric-label">P(up) — 3-day</div>
+                    <div class="metric-value">62.5%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">P(down) — 3-day</div>
+                    <div class="metric-value">37.5%</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Price Chart -->
+        <section class="chart-section">
+            <h2>📉 Price & Indicators</h2>
+            <div class="chart-placeholder" id="price-chart">
+                <!-- Interactive chart will render here -->
+                <div class="chart-overlay">
+                    <span>📊 Interactive Plotly Chart (NVDA)</span>
+                    <span>Price trend with Bollinger Bands, RSI, MACD</span>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

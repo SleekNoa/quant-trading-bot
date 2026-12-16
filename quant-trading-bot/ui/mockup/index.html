@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuantBot — UI Mockup Index</title>
+    <link rel="stylesheet" href="assets/styles.css">
+    <script src="assets/charts.js" defer></script>
+    <style>
+        .index-content {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        .page-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            max-width: 700px;
+            margin: 40px auto;
+        }
+        .page-card {
+            background-color: var(--teal);
+            border: 2px solid var(--green);
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: var(--text-light);
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+        .page-card:hover {
+            background-color: var(--dark-teal);
+            transform: translateY(-4px);
+            box-shadow: 0 0 20px rgba(0, 255, 127, 0.4);
+            border-color: var(--gold);
+        }
+        .page-card .page-icon {
+            font-size: 48px;
+        }
+        .page-card .page-title {
+            color: var(--green);
+            font-size: 20px;
+            font-weight: bold;
+        }
+        .page-card .page-desc {
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="index-content">
+        <h1>📊 QuantBot — UI Mockup</h1>
+        <p style="color: var(--text-muted); max-width: 600px; margin: 0 auto;">
+            Green/Gold theme on Dark Teal Navy — all pages are static HTML/CSS mockups.
+            No account or server required. Open any page directly in your browser.
+        </p>
+        
+        <div class="page-grid">
+            <a href="dashboard.html" class="page-card">
+                <span class="page-icon">📊</span>
+                <span class="page-title">Dashboard</span>
+                <span class="page-desc">Account summary, live signals, price charts</span>
+            </a>
+            <a href="strategies.html" class="page-card">
+                <span class="page-icon">🧩</span>
+                <span class="page-title">Strategies</span>
+                <span class="page-desc">Performance comparison, Sharpe charts</span>
+            </a>
+            <a href="risk.html" class="page-card">
+                <span class="page-icon">🛡️</span>
+                <span class="page-title">Risk</span>
+                <span class="page-desc">VaR/CVaR, drawdown gauge, limits</span>
+            </a>
+            <a href="backtesting.html" class="page-card">
+                <span class="page-icon">🔬</span>
+                <span class="page-title">Backtesting</span>
+                <span class="page-desc">Walk-forward, Monte Carlo analysis</span>
+            </a>
+            <a href="admin.html" class="page-card">
+                <span class="page-icon">⚙️</span>
+                <span class="page-title">Admin</span>
+                <span class="page-desc">Config editor with warnings (CONFIRM required)</span>
+            </a>
+        </div>
+    </div>
+</body>
+</html>

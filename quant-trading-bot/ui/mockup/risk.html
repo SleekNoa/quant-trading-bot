@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuantBot — Risk Dashboard</title>
+    <link rel="stylesheet" href="assets/styles.css">
+    <script src="assets/charts.js" defer></script>
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <span class="logo">📊 QuantBot</span>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <span class="nav-icon">📊</span>
+                <span>Dashboard</span>
+            </li>
+            <li class="nav-item">
+                <span class="nav-icon">🧩</span>
+                <span>Strategies</span>
+            </li>
+            <li class="nav-item active">
+                <span class="nav-icon">🛡️</span>
+                <span>Risk</span>
+            </li>
+            <li class="nav-item">
+                <span class="nav-icon">🔬</span>
+                <span>Backtesting</span>
+            </li>
+            <li class="nav-item">
+                <span class="nav-icon">⚙️</span>
+                <span>Admin</span>
+            </li>
+        </ul>
+        <div class="sidebar-footer">
+            <span class="version">v1.0</span>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <h1>🛡️ Risk Dashboard</h1>
+            <div class="top-bar-actions">
+                <input type="text" value="NVDA" class="input-text small">
+            </div>
+        </header>
+
+        <!-- Risk Summary Metrics -->
+        <section class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-label">1-day VaR (95%)</div>
+                <div class="metric-value">2.35%</div>
+                <div class="metric-change">$2,350 at risk</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">CVaR (Tail)</div>
+                <div class="metric-value">4.12%</div>
+                <div class="metric-change">$4,120 expected tail loss</div>
+            </div>
+        </section>
+
+        <!-- Risk Limits -->
+        <section class="risk-limits-section">
+            <h2>⚖️ Risk Limits</h2>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-label">Max Drawdown Limit</div>
+                    <div class="metric-value">20%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Daily Loss Limit</div>
+                    <div class="metric-value">5%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Max Risk/Trade</div>
+                    <div class="metric-value">2%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Max Position %</div>
+                    <div class="metric-value">10%</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Drawdown Gauge -->
+        <section class="chart-section">
+            <h2>📏 Portfolio Drawdown Gauge</h2>
+            <div class="chart-placeholder" id="drawdown-gauge">
+                <div class="chart-overlay">
+                    <span>🎯 Plotly Indicator: Current Drawdown</span>
+                    <span>Threshold: 20% | Current: ~5.2%</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Circuit Breaker Status -->
+        <section class="status-section">
+            <div class="status-card positive">
+                <span class="status-icon">✅</span>
+                <span>Portfolio drawdown within limits</span>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,342 @@
+[trade_logger] writing logs/NVDA.csv
+[BT EXIT] time_exit (60 days held) | days_held= 60 | pnl=+17.79% | price=   22.14 | bar=  62
+[BT EXIT] trailing_stop (dd -8.03% from peak 33.23) | days_held= 35 | pnl=+41.16% | price=   30.56 | bar= 117
+[BT EXIT] stop_loss (-5.13%) | days_held=  1 | pnl= -5.13% | price=   23.85 | bar= 159
+[BT EXIT] stop_loss (-5.93%) | days_held=  4 | pnl= -5.93% | price=   22.84 | bar= 179
+[BT EXIT] trailing_stop (dd -9.51% from peak 28.54) | days_held= 14 | pnl= +5.86% | price=   25.82 | bar= 201
+[BT EXIT] stop_loss (-7.33%) | days_held=  1 | pnl= -7.33% | price=   18.77 | bar= 222
+[BT EXIT] stop_loss (-6.82%) | days_held=  1 | pnl= -6.82% | price=   16.87 | bar= 231
+[BT EXIT] stop_loss (-6.68%) | days_held=  2 | pnl= -6.68% | price=   15.92 | bar= 258
+[BT EXIT] trailing_stop (dd -8.40% from peak 17.98) | days_held= 12 | pnl= +4.39% | price=   16.47 | bar= 277
+[BT EXIT] stop_loss (-6.22%) | days_held=  4 | pnl= -6.22% | price=   17.78 | bar= 295
+[BT EXIT] stop_loss (-5.18%) | days_held=  7 | pnl= -5.18% | price=   12.03 | bar= 329
+[BT EXIT] stop_loss (-5.53%) | days_held=  4 | pnl= -5.53% | price=   15.93 | bar= 370
+[BT EXIT] stop_loss (-5.50%) | days_held=  4 | pnl= -5.50% | price=   16.52 | bar= 378
+[BT EXIT] trailing_stop (dd -10.08% from peak 22.89) | days_held= 28 | pnl=+29.83% | price=   20.59 | bar= 421
+[BT EXIT] time_exit (60 days held) | days_held= 60 | pnl=+54.60% | price=   39.36 | bar= 498
+[BT EXIT] stop_loss (-6.41%) | days_held= 18 | pnl= -6.41% | price=   42.42 | bar= 538
+[BT EXIT] stop_loss (-7.50%) | days_held= 20 | pnl= -7.50% | price=   42.11 | bar= 567
+[BT EXIT] stop_loss (-5.77%) | days_held= 12 | pnl= -5.77% | price=   42.07 | bar= 587
+[BT EXIT] time_exit (60 days held) | days_held= 60 | pnl=+40.06% | price=   62.84 | bar= 659
+[BT EXIT] trailing_stop (dd -9.58% from peak 94.73) | days_held= 28 | pnl= +9.00% | price=   85.66 | bar= 702
+[BT EXIT] trailing_stop (dd -12.89% from peak 135.21) | days_held= 37 | pnl=+36.71% | price=  117.78 | bar= 757
+[BT EXIT] trailing_stop (dd -8.18% from peak 129.64) | days_held= 13 | pnl= +2.78% | price=  119.04 | bar= 805
+[BT EXIT] trailing_stop (dd -8.64% from peak 148.48) | days_held= 51 | pnl=+14.21% | price=  135.66 | bar= 865
+[BT EXIT] stop_loss (-6.03%) | days_held= 12 | pnl= -6.03% | price=  131.42 | bar= 897
+[BT EXIT] stop_loss (-15.91%) | days_held=  4 | pnl=-15.91% | price=  118.11 | bar= 905
+[BT EXIT] stop_loss (-5.20%) | days_held= 10 | pnl= -5.20% | price=  126.30 | bar= 925
+[BT EXIT] stop_loss (-6.78%) | days_held=  8 | pnl= -6.78% | price=  111.15 | bar= 947
+[BT EXIT] stop_loss (-5.65%) | days_held=  5 | pnl= -5.65% | price=  101.23 | bar= 962
+[BT EXIT] time_exit (60 days held) | days_held= 60 | pnl=+56.95% | price=  166.62 | bar=1026
+[BT EXIT] trailing_stop (dd -9.16% from peak 206.55) | days_held= 38 | pnl= +5.81% | price=  187.63 | bar=1102
+[BT EXIT] stop_loss (-5.68%) | days_held=  4 | pnl= -5.68% | price=  174.61 | bar=1127
+[BT EXIT] stop_loss (-5.17%) | days_held= 29 | pnl= -5.17% | price=  173.78 | bar=1162
+[BT EXIT] stop_loss (-6.02%) | days_held= 12 | pnl= -6.02% | price=  176.78 | bar=1178
+[BT EXIT] trailing_stop (dd -8.38% from peak 216.12) | days_held= 20 | pnl=+11.87% | price=  198.00 | bar=1222
+[BT EXIT] stop_loss (-6.76%) | days_held= 22 | pnl= -6.76% | price=  200.20 | bar=1249
+[BT EXIT] stop_loss (-6.91%) | days_held= 15 | pnl= -6.91% | price=  189.80 | bar=1282
+[BT EXIT] stop_loss (-6.54%) | days_held= 10 | pnl= -6.54% | price=   19.65 | bar=  74
+[BT EXIT] trailing_stop (dd -8.03% from peak 33.23) | days_held= 43 | pnl=+55.57% | price=   30.56 | bar= 117
+[BT EXIT] stop_loss (-6.96%) | days_held=  2 | pnl= -6.96% | price=   24.96 | bar= 148
+[BT EXIT] trailing_stop (dd -9.51% from peak 28.54) | days_held= 20 | pnl=+20.53% | price=   25.82 | bar= 201
+[BT EXIT] stop_loss (-9.10%) | days_held=  5 | pnl= -9.10% | price=   20.10 | bar= 212
+[BT EXIT] stop_loss (-8.61%) | days_held=  6 | pnl= -8.61% | price=   16.88 | bar= 224
+[BT EXIT] stop_loss (-7.67%) | days_held= 24 | pnl= -7.67% | price=   15.59 | bar= 248
+[BT EXIT] stop_loss (-6.57%) | days_held=  5 | pnl= -6.57% | price=   15.10 | bar= 260
+[BT EXIT] stop_loss (-5.76%) | days_held=  7 | pnl= -5.76% | price=   13.08 | bar= 311
+[BT EXIT] stop_loss (-6.88%) | days_held=  9 | pnl= -6.88% | price=   12.18 | bar= 320
+[BT EXIT] stop_loss (-5.19%) | days_held=  8 | pnl= -5.19% | price=   11.54 | bar= 331
+[BT EXIT] trailing_stop (dd -10.08% from peak 22.89) | days_held= 33 | pnl=+44.29% | price=   20.59 | bar= 421
+[BT EXIT] stop_loss (-5.75%) | days_held=  2 | pnl= -5.75% | price=   40.89 | bar= 568
+[BT EXIT] trailing_stop (dd -9.72% from peak 50.26) | days_held= 23 | pnl=+11.60% | price=   45.37 | bar= 619
+[BT EXIT] trailing_stop (dd -12.89% from peak 135.21) | days_held= 44 | pnl=+55.01% | price=  117.78 | bar= 757
+[BT EXIT] trailing_stop (dd -8.33% from peak 116.70) | days_held=  3 | pnl= +3.41% | price=  106.97 | bar= 785
+[BT EXIT] trailing_stop (dd -8.64% from peak 148.48) | days_held= 55 | pnl=+27.77% | price=  135.66 | bar= 865
+[BT EXIT] stop_loss (-7.92%) | days_held= 20 | pnl= -7.92% | price=  101.54 | bar= 952
+[BT EXIT] stop_loss (-7.36%) | days_held=  1 | pnl= -7.36% | price=   94.07 | bar= 953
+[BT EXIT] trailing_stop (dd -9.16% from peak 206.55) | days_held= 47 | pnl=+10.14% | price=  187.63 | bar=1102
+[BT EXIT] time_exit (60 days held) | days_held= 60 | pnl= +6.12% | price=  189.38 | bar=1173
+[BT EXIT] trailing_stop (dd -8.38% from peak 216.12) | days_held= 23 | pnl=+20.15% | price=  198.00 | bar=1222
+[BT EXIT] stop_loss (-6.54%) | days_held= 10 | pnl= -6.54% | price=   19.65 | bar=  74
+[BT EXIT] trailing_stop (dd -8.03% from peak 33.23) | days_held= 43 | pnl=+55.57% | price=   30.56 | bar= 117
+[BT EXIT] stop_loss (-5.63%) | days_held= 22 | pnl= -5.63% | price=   26.46 | bar= 145
+[BT EXIT] stop_loss (-6.75%) | days_held=  2 | pnl= -6.75% | price=   23.27 | bar= 150
+[BT EXIT] trailing_stop (dd -9.51% from peak 28.54) | days_held= 21 | pnl=+21.45% | price=   25.82 | bar= 201
+[BT EXIT] stop_loss (-7.91%) | days_held=  7 | pnl= -7.91% | price=   20.10 | bar= 212
+[BT EXIT] stop_loss (-7.67%) | days_held= 24 | pnl= -7.67% | price=   15.59 | bar= 248
+[BT EXIT] stop_loss (-7.17%) | days_held=  3 | pnl= -7.17% | price=   15.04 | bar= 303
+[BT EXIT] trailing_stop (dd -8.09% from peak 16.61) | days_held= 30 | pnl=+31.25% | price=   15.26 | bar= 360
+[BT EXIT] trailing_stop (dd -10.08% from peak 22.89) | days_held= 37 | pnl=+46.27% | price=   20.59 | bar= 421
+[BT EXIT] trailing_stop (dd -8.46% from peak 49.20) | days_held= 22 | pnl= +6.18% | price=   45.04 | bar= 560
+[BT EXIT] trailing_stop (dd -10.12% from peak 46.81) | days_held= 19 | pnl= +2.87% | price=   42.07 | bar= 587
+[BT EXIT] trailing_stop (dd -9.72% from peak 50.26) | days_held= 26 | pnl=+12.86% | price=   45.37 | bar= 619
+[BT EXIT] trailing_stop (dd -12.89% from peak 135.21) | days_held= 44 | pnl=+55.01% | price=  117.78 | bar= 757
+[BT EXIT] stop_loss (-9.21%) | days_held=  4 | pnl= -9.21% | price=  103.44 | bar= 782
+[BT EXIT] trailing_stop (dd -8.33% from peak 116.70) | days_held=  3 | pnl= +3.41% | price=  106.97 | bar= 785
+[BT EXIT] trailing_stop (dd -9.62% from peak 139.74) | days_held= 20 | pnl= +6.93% | price=  126.30 | bar= 925
+[BT EXIT] stop_loss (-7.92%) | days_held= 20 | pnl= -7.92% | price=  101.54 | bar= 952
+[BT EXIT] stop_loss (-7.36%) | days_held=  1 | pnl= -7.36% | price=   94.07 | bar= 953
+[BT EXIT] trailing_stop (dd -9.16% from peak 206.55) | days_held= 48 | pnl= +7.99% | price=  187.63 | bar=1102
+[BT EXIT] trailing_stop (dd -9.39% from peak 195.10) | days_held= 48 | pnl= +3.66% | price=  176.78 | bar=1178
+[BT EXIT] trailing_stop (dd -8.38% from peak 216.12) | days_held= 25 | pnl=+15.89% | price=  198.00 | bar=1222
+[BT EXIT] stop_loss (-6.13%) | days_held= 14 | pnl= -6.13% | price=  192.31 | bar=1260
+[BT EXIT] trailing_stop (dd -9.39% from peak 22.74) | days_held= 50 | pnl=+10.24% | price=   20.61 | bar=  70
+[BT EXIT] trailing_stop (dd -8.03% from peak 33.23) | days_held= 45 | pnl=+48.18% | price=   30.56 | bar= 117
+[BT EXIT] stop_loss (-5.97%) | days_held=  2 | pnl= -5.97% | price=   30.36 | bar= 121
+[BT EXIT] stop_loss (-6.22%) | days_held= 21 | pnl= -6.22% | price=   26.46 | bar= 145
+[BT EXIT] stop_loss (-6.12%) | days_held=  4 | pnl= -6.12% | price=   21.85 | bar= 154
+[BT EXIT] trailing_stop (dd -10.32% from peak 26.59) | days_held= 10 | pnl= +4.86% | price=   23.85 | bar= 165
+[BT EXIT] stop_loss (-7.50%) | days_held=  2 | pnl= -7.50% | price=   24.40 | bar= 169
+[BT EXIT] stop_loss (-10.07%) | days_held=  7 | pnl=-10.07% | price=   21.26 | bar= 180
+[BT EXIT] stop_loss (-7.32%) | days_held=  3 | pnl= -7.32% | price=   21.24 | bar= 185
+[BT EXIT] trailing_stop (dd -9.51% from peak 28.54) | days_held= 15 | pnl=+12.88% | price=   25.82 | bar= 201
+[BT EXIT] stop_loss (-6.14%) | days_held=  6 | pnl= -6.14% | price=   20.10 | bar= 212
+[BT EXIT] stop_loss (-5.60%) | days_held=  1 | pnl= -5.60% | price=   18.71 | bar= 215
+[BT EXIT] stop_loss (-6.24%) | days_held=  1 | pnl= -6.24% | price=   18.47 | bar= 218
+[BT EXIT] stop_loss (-13.22%) | days_held=  5 | pnl=-13.22% | price=   16.88 | bar= 224
+[BT EXIT] stop_loss (-5.48%) | days_held=  1 | pnl= -5.48% | price=   16.56 | bar= 226
+[BT EXIT] trailing_stop (dd -8.16% from peak 18.10) | days_held=  6 | pnl= +3.21% | price=   16.63 | bar= 233
+[BT EXIT] stop_loss (-7.80%) | days_held= 12 | pnl= -7.80% | price=   15.59 | bar= 248
+[BT EXIT] stop_loss (-5.60%) | days_held=  1 | pnl= -5.60% | price=   15.54 | bar= 251
+[BT EXIT] stop_loss (-6.18%) | days_held=  6 | pnl= -6.18% | price=   15.48 | bar= 259
+[BT EXIT] trailing_stop (dd -8.40% from peak 17.98) | days_held= 15 | pnl=+10.49% | price=   16.47 | bar= 277
+[BT EXIT] stop_loss (-8.60%) | days_held= 22 | pnl= -8.60% | price=   16.20 | bar= 300
+[BT EXIT] stop_loss (-9.90%) | days_held=  2 | pnl= -9.90% | price=   13.88 | bar= 304
+[BT EXIT] stop_loss (-5.76%) | days_held=  7 | pnl= -5.76% | price=   13.08 | bar= 311
+[BT EXIT] stop_loss (-5.42%) | days_held=  7 | pnl= -5.42% | price=   12.18 | bar= 320
+[BT EXIT] stop_loss (-5.99%) | days_held=  9 | pnl= -5.99% | price=   11.63 | bar= 330
+[BT EXIT] trailing_stop (dd -8.09% from peak 16.61) | days_held= 29 | pnl=+32.20% | price=   15.26 | bar= 360
+[BT EXIT] trailing_stop (dd -8.31% from peak 18.01) | days_held= 17 | pnl= +3.35% | price=   16.52 | bar= 378
+[BT EXIT] stop_loss (-7.04%) | days_held=  1 | pnl= -7.04% | price=   15.29 | bar= 382
+[BT EXIT] trailing_stop (dd -10.08% from peak 22.89) | days_held= 35 | pnl=+41.44% | price=   20.59 | bar= 421
+[BT EXIT] time_exit (60 days held) | days_held= 60 | pnl=+32.14% | price=   31.17 | bar= 483
+[BT EXIT] trailing_stop (dd -10.40% from peak 47.35) | days_held= 51 | pnl=+12.05% | price=   42.42 | bar= 538
+[BT EXIT] trailing_stop (dd -8.46% from peak 49.20) | days_held= 19 | pnl= +3.27% | price=   45.04 | bar= 560
+[BT EXIT] stop_loss (-7.14%) | days_held=  5 | pnl= -7.14% | price=   42.11 | bar= 567
+[BT EXIT] trailing_stop (dd -8.46% from peak 46.81) | days_held= 21 | pnl= +3.28% | price=   42.85 | bar= 590
+[BT EXIT] stop_loss (-6.16%) | days_held=  3 | pnl= -6.16% | price=   40.21 | bar= 593
+[BT EXIT] trailing_stop (dd -9.72% from peak 50.26) | days_held= 24 | pnl=+10.57% | price=   45.37 | bar= 619
+[BT EXIT] trailing_stop (dd -8.70% from peak 73.69) | days_held= 52 | pnl=+44.90% | price=   67.28 | bar= 672
+[BT EXIT] trailing_stop (dd -9.58% from peak 94.73) | days_held= 29 | pnl= +9.39% | price=   85.66 | bar= 702
+[BT EXIT] stop_loss (-13.42%) | days_held= 10 | pnl=-13.42% | price=   75.98 | bar= 713
+[BT EXIT] trailing_stop (dd -12.89% from peak 135.21) | days_held= 43 | pnl=+48.54% | price=  117.78 | bar= 757
+[BT EXIT] stop_loss (-6.42%) | days_held= 15 | pnl= -6.42% | price=  117.66 | bar= 773
+[BT EXIT] stop_loss (-7.52%) | days_held=  2 | pnl= -7.52% | price=  113.93 | bar= 778
+[BT EXIT] stop_loss (-7.61%) | days_held=  3 | pnl= -7.61% | price=  103.44 | bar= 782
+[BT EXIT] stop_loss (-6.67%) | days_held=  1 | pnl= -6.67% | price=  108.91 | bar= 784
+[BT EXIT] trailing_stop (dd -9.55% from peak 129.64) | days_held= 18 | pnl=+17.06% | price=  117.27 | bar= 804
+[BT EXIT] trailing_stop (dd -8.64% from peak 148.48) | days_held= 57 | pnl=+26.88% | price=  135.66 | bar= 865
+[BT EXIT] stop_loss (-12.50%) | days_held= 38 | pnl=-12.50% | price=  118.11 | bar= 905
+[BT EXIT] stop_loss (-6.92%) | days_held=  3 | pnl= -6.92% | price=  119.76 | bar= 909
+[BT EXIT] trailing_stop (dd -9.62% from peak 139.74) | days_held= 14 | pnl= +6.73% | price=  126.30 | bar= 925
+[BT EXIT] stop_loss (-8.69%) | days_held=  1 | pnl= -8.69% | price=  113.76 | bar= 929
+[BT EXIT] stop_loss (-5.74%) | days_held=  1 | pnl= -5.74% | price=  110.28 | bar= 932
+[BT EXIT] stop_loss (-5.07%) | days_held=  1 | pnl= -5.07% | price=  106.70 | bar= 934
+[BT EXIT] trailing_stop (dd -8.42% from peak 121.36) | days_held= 12 | pnl= +2.46% | price=  111.15 | bar= 947
+[BT EXIT] stop_loss (-7.58%) | days_held=  2 | pnl= -7.58% | price=  101.54 | bar= 952
+[BT EXIT] trailing_stop (dd -8.61% from peak 114.04) | days_held=  7 | pnl= +7.02% | price=  104.23 | bar= 961
+[BT EXIT] time_exit (60 days held) | days_held= 60 | pnl=+66.87% | price=  170.96 | bar=1025
+[BT EXIT] time_exit (60 days held) | days_held= 60 | pnl= +6.46% | price=  181.38 | bar=1087
+[BT EXIT] trailing_stop (dd -9.16% from peak 206.55) | days_held= 14 | pnl= +2.65% | price=  187.63 | bar=1102
+[BT EXIT] stop_loss (-6.12%) | days_held=  3 | pnl= -6.12% | price=  186.41 | bar=1107
+[BT EXIT] stop_loss (-5.10%) | days_held=  6 | pnl= -5.10% | price=  176.58 | bar=1117
+[BT EXIT] time_exit (60 days held) | days_held= 60 | pnl= -1.51% | price=  176.78 | bar=1178
+[BT EXIT] stop_loss (-5.35%) | days_held= 14 | pnl= -5.35% | price=  172.31 | bar=1193
+[BT EXIT] stop_loss (-5.96%) | days_held=  5 | pnl= -5.96% | price=  164.79 | bar=1199
+[BT EXIT] trailing_stop (dd -8.38% from peak 216.12) | days_held= 23 | pnl=+20.15% | price=  198.00 | bar=1222
+[BT EXIT] trailing_stop (dd -8.66% from peak 235.20) | days_held= 12 | pnl= +3.61% | price=  214.84 | bar=1237
+[BT EXIT] stop_loss (-8.48%) | days_held=  4 | pnl= -8.48% | price=  204.87 | bar=1246
+[BT EXIT] stop_loss (-5.98%) | days_held= 11 | pnl= -5.98% | price=  195.52 | bar=1259
+[BT EXIT] trailing_stop (dd -8.32% from peak 230.10) | days_held= 55 | pnl= +7.90% | price=  210.96 | bar=1314
+[BT EXIT] trailing_stop (dd -8.03% from peak 33.23) | days_held= 25 | pnl=+23.08% | price=   30.56 | bar= 117
+[BT EXIT] stop_loss (-5.34%) | days_held=  4 | pnl= -5.34% | price=   26.60 | bar= 199
+[BT EXIT] stop_loss (-7.40%) | days_held=  2 | pnl= -7.40% | price=   17.72 | bar= 286
+[BT EXIT] trailing_stop (dd -8.31% from peak 18.01) | days_held= 25 | pnl= +5.24% | price=   16.52 | bar= 378
+[BT EXIT] trailing_stop (dd -10.08% from peak 22.89) | days_held= 17 | pnl= +4.31% | price=   20.59 | bar= 421
+[BT EXIT] stop_loss (-6.91%) | days_held= 12 | pnl= -6.91% | price=   45.37 | bar= 619
+[BT EXIT] trailing_stop (dd -12.89% from peak 135.21) | days_held= 23 | pnl=+24.63% | price=  117.78 | bar= 757
+[BT EXIT] trailing_stop (dd -8.64% from peak 148.48) | days_held= 56 | pnl=+32.29% | price=  135.66 | bar= 865
+[BT EXIT] time_exit (60 days held) | days_held= 60 | pnl=+34.53% | price=  181.61 | bar=1040
+[BT EXIT] stop_loss (-5.22%) | days_held= 37 | pnl= -5.22% | price=  177.39 | bar=1115
+[BT EXIT] stop_loss (-6.88%) | days_held= 13 | pnl= -6.88% | price=  173.78 | bar=1162
+[BT EXIT] stop_loss (-5.79%) | days_held= 15 | pnl= -5.79% | price=  167.14 | bar=1198
+[BT EXIT] trailing_stop (dd -8.66% from peak 235.20) | days_held= 22 | pnl= +6.34% | price=  214.84 | bar=1237
+[BT EXIT] stop_loss (-7.93%) | days_held=  3 | pnl= -7.93% | price=   20.61 | bar=  70
+[BT EXIT] trailing_stop (dd -8.03% from peak 33.23) | days_held= 41 | pnl=+48.29% | price=   30.56 | bar= 117
+[BT EXIT] stop_loss (-6.11%) | days_held=  9 | pnl= -6.11% | price=   27.49 | bar= 139
+[BT EXIT] stop_loss (-5.09%) | days_held=  1 | pnl= -5.09% | price=   26.46 | bar= 145
+[BT EXIT] stop_loss (-8.57%) | days_held= 16 | pnl= -8.57% | price=   22.29 | bar= 172
+[BT EXIT] stop_loss (-5.04%) | days_held=  5 | pnl= -5.04% | price=   22.84 | bar= 179
+[BT EXIT] trailing_stop (dd -9.51% from peak 28.54) | days_held= 14 | pnl= +5.86% | price=   25.82 | bar= 201
+[BT EXIT] stop_loss (-9.08%) | days_held=  2 | pnl= -9.08% | price=   20.10 | bar= 212
+[BT EXIT] stop_loss (-7.33%) | days_held=  1 | pnl= -7.33% | price=   18.77 | bar= 222
+[BT EXIT] stop_loss (-12.33%) | days_held= 11 | pnl=-12.33% | price=   15.59 | bar= 248
+[BT EXIT] stop_loss (-5.60%) | days_held=  1 | pnl= -5.60% | price=   15.54 | bar= 251
+[BT EXIT] trailing_stop (dd -8.40% from peak 17.98) | days_held= 14 | pnl= +9.27% | price=   16.47 | bar= 277
+[BT EXIT] stop_loss (-5.28%) | days_held= 17 | pnl= -5.28% | price=   16.97 | bar= 296
+[BT EXIT] stop_loss (-9.23%) | days_held=  1 | pnl= -9.23% | price=   16.20 | bar= 300
+[BT EXIT] stop_loss (-6.14%) | days_held=  3 | pnl= -6.14% | price=   13.08 | bar= 311
+[BT EXIT] stop_loss (-6.14%) | days_held=  3 | pnl= -6.14% | price=   12.52 | bar= 318
+[BT EXIT] stop_loss (-5.18%) | days_held=  7 | pnl= -5.18% | price=   12.03 | bar= 329
+[BT EXIT] trailing_stop (dd -8.09% from peak 16.61) | days_held= 24 | pnl=+27.99% | price=   15.26 | bar= 360
+[BT EXIT] stop_loss (-5.33%) | days_held=  3 | pnl= -5.33% | price=   15.58 | bar= 365
+[BT EXIT] stop_loss (-6.70%) | days_held=  3 | pnl= -6.70% | price=   15.93 | bar= 370
+[BT EXIT] stop_loss (-5.50%) | days_held=  4 | pnl= -5.50% | price=   16.52 | bar= 378
+[BT EXIT] trailing_stop (dd -10.08% from peak 22.89) | days_held= 29 | pnl=+32.17% | price=   20.59 | bar= 421
+[BT EXIT] time_exit (60 days held) | days_held= 60 | pnl=+67.93% | price=   39.98 | bar= 489
+[BT EXIT] trailing_stop (dd -10.40% from peak 47.35) | days_held= 41 | pnl= +9.76% | price=   42.42 | bar= 538
+[BT EXIT] stop_loss (-5.20%) | days_held=  6 | pnl= -5.20% | price=   46.10 | bar= 558
+[BT EXIT] trailing_stop (dd -9.72% from peak 50.26) | days_held= 49 | pnl= +7.79% | price=   45.37 | bar= 619
+[BT EXIT] trailing_stop (dd -8.70% from peak 73.69) | days_held= 49 | pnl=+42.03% | price=   67.28 | bar= 672
+[BT EXIT] trailing_stop (dd -9.58% from peak 94.73) | days_held= 27 | pnl= +8.62% | price=   85.66 | bar= 702
+[BT EXIT] stop_loss (-5.09%) | days_held=  2 | pnl= -5.09% | price=   85.76 | bar= 709
+[BT EXIT] trailing_stop (dd -12.89% from peak 135.21) | days_held= 42 | pnl=+43.31% | price=  117.78 | bar= 757
+[BT EXIT] stop_loss (-10.19%) | days_held=  6 | pnl=-10.19% | price=  117.66 | bar= 773
+[BT EXIT] trailing_stop (dd -9.55% from peak 129.64) | days_held= 13 | pnl= +7.86% | price=  117.27 | bar= 804
+[BT EXIT] trailing_stop (dd -8.64% from peak 148.48) | days_held= 54 | pnl=+25.84% | price=  135.66 | bar= 865
+[BT EXIT] stop_loss (-5.88%) | days_held=  9 | pnl= -5.88% | price=  131.66 | bar= 879
+[BT EXIT] stop_loss (-12.09%) | days_held= 22 | pnl=-12.09% | price=  118.11 | bar= 905
+[BT EXIT] stop_loss (-8.63%) | days_held= 17 | pnl= -8.63% | price=  113.76 | bar= 929
+[BT EXIT] stop_loss (-5.74%) | days_held=  1 | pnl= -5.74% | price=  110.28 | bar= 932
+[BT EXIT] stop_loss (-5.99%) | days_held=  5 | pnl= -5.99% | price=  111.15 | bar= 947
+[BT EXIT] stop_loss (-6.87%) | days_held=  1 | pnl= -6.87% | price=  104.23 | bar= 961
+[BT EXIT] time_exit (60 days held) | days_held= 60 | pnl=+66.87% | price=  170.96 | bar=1025
+[BT EXIT] stop_loss (-5.02%) | days_held=  5 | pnl= -5.02% | price=  170.36 | bar=1055
+[BT EXIT] trailing_stop (dd -9.16% from peak 206.55) | days_held= 41 | pnl= +6.07% | price=  187.63 | bar=1102
+[BT EXIT] stop_loss (-5.79%) | days_held= 11 | pnl= -5.79% | price=  170.54 | bar=1130
+[BT EXIT] stop_loss (-5.03%) | days_held= 31 | pnl= -5.03% | price=  171.48 | bar=1163
+[BT EXIT] stop_loss (-6.76%) | days_held= 13 | pnl= -6.76% | price=  176.78 | bar=1178
+[BT EXIT] stop_loss (-6.53%) | days_held=  8 | pnl= -6.53% | price=  172.31 | bar=1193
+[BT EXIT] stop_loss (-6.25%) | days_held=  2 | pnl= -6.25% | price=  167.14 | bar=1198
+[BT EXIT] trailing_stop (dd -8.38% from peak 216.12) | days_held= 21 | pnl=+12.92% | price=  198.00 | bar=1222
+[BT EXIT] stop_loss (-5.13%) | days_held= 23 | pnl= -5.13% | price=  200.20 | bar=1249
+[BT EXIT] stop_loss (-5.84%) | days_held=  5 | pnl= -5.84% | price=  199.82 | bar=1257
+[BT EXIT] stop_loss (-5.04%) | days_held= 20 | pnl= -5.04% | price=  189.80 | bar=1282
+[BT EXIT] trailing_stop (dd -8.32% from peak 230.10) | days_held= 30 | pnl= +5.20% | price=  210.96 | bar=1314
+[BT EXIT] trailing_stop (dd -9.39% from peak 22.74) | days_held= 48 | pnl= +6.66% | price=   20.61 | bar=  70
+[BT EXIT] trailing_stop (dd -8.03% from peak 33.23) | days_held= 45 | pnl=+48.18% | price=   30.56 | bar= 117
+[BT EXIT] stop_loss (-15.04%) | days_held= 26 | pnl=-15.04% | price=   25.79 | bar= 147
+[BT EXIT] trailing_stop (dd -9.51% from peak 28.54) | days_held= 45 | pnl= +5.92% | price=   25.82 | bar= 201
+[BT EXIT] stop_loss (-15.16%) | days_held=  6 | pnl=-15.16% | price=   16.56 | bar= 226
+[BT EXIT] stop_loss (-17.96%) | days_held= 33 | pnl=-17.96% | price=   14.47 | bar= 261
+[BT EXIT] trailing_stop (dd -8.40% from peak 17.98) | days_held= 13 | pnl= +4.26% | price=   16.47 | bar= 277
+[BT EXIT] stop_loss (-15.44%) | days_held=  8 | pnl=-15.44% | price=   15.04 | bar= 303
+[BT EXIT] stop_loss (-15.34%) | days_held= 17 | pnl=-15.34% | price=   11.19 | bar= 334
+[BT EXIT] trailing_stop (dd -8.09% from peak 16.61) | days_held= 25 | pnl=+28.84% | price=   15.26 | bar= 360
+[BT EXIT] trailing_stop (dd -10.08% from peak 22.89) | days_held= 42 | pnl=+27.08% | price=   20.59 | bar= 421
+[BT EXIT] time_exit (60 days held) | days_held= 60 | pnl=+59.22% | price=   42.05 | bar= 516
+[BT EXIT] trailing_stop (dd -8.46% from peak 49.20) | days_held= 27 | pnl= +2.06% | price=   45.04 | bar= 560
+[BT EXIT] time_exit (60 days held) | days_held= 60 | pnl= +2.45% | price=   46.46 | bar= 622
+[BT EXIT] trailing_stop (dd -8.70% from peak 73.69) | days_held= 50 | pnl=+44.80% | price=   67.28 | bar= 672
+[BT EXIT] trailing_stop (dd -12.89% from peak 135.21) | days_held= 56 | pnl=+32.77% | price=  117.78 | bar= 757
+[BT EXIT] stop_loss (-15.44%) | days_held= 19 | pnl=-15.44% | price=  103.44 | bar= 782
+[BT EXIT] trailing_stop (dd -8.33% from peak 116.70) | days_held=  3 | pnl= +3.41% | price=  106.97 | bar= 785
+[BT EXIT] trailing_stop (dd -9.55% from peak 129.64) | days_held= 19 | pnl= +9.62% | price=  117.27 | bar= 804
+[BT EXIT] trailing_stop (dd -8.64% from peak 148.48) | days_held= 58 | pnl=+28.08% | price=  135.66 | bar= 865
+[BT EXIT] stop_loss (-15.61%) | days_held= 42 | pnl=-15.61% | price=  116.36 | bar= 910
+[BT EXIT] trailing_stop (dd -9.62% from peak 139.74) | days_held= 15 | pnl= +8.55% | price=  126.30 | bar= 925
+[BT EXIT] stop_loss (-17.31%) | days_held= 24 | pnl=-17.31% | price=   94.07 | bar= 953
+[BT EXIT] trailing_stop (dd -8.61% from peak 114.04) | days_held=  6 | pnl= +8.50% | price=  104.23 | bar= 961
+[BT EXIT] time_exit (60 days held) | days_held= 60 | pnl=+63.38% | price=  170.28 | bar=1021
+[BT EXIT] trailing_stop (dd -9.16% from peak 206.55) | days_held= 56 | pnl= +7.09% | price=  187.63 | bar=1102
+[BT EXIT] time_exit (60 days held) | days_held= 60 | pnl= -7.38% | price=  173.78 | bar=1162
+[BT EXIT] trailing_stop (dd -8.38% from peak 216.12) | days_held= 53 | pnl= +8.56% | price=  198.00 | bar=1222
+[BT EXIT] trailing_stop (dd -8.66% from peak 235.20) | days_held= 13 | pnl= +9.58% | price=  214.84 | bar=1237
+[BT EXIT] time_exit (60 days held) | days_held= 60 | pnl= +1.11% | price=  214.48 | bar=1299
+[BT EXIT] stop_loss (-6.18%) | days_held=  6 | pnl= -6.18% | price=   15.48 | bar=   7
+[BT EXIT] trailing_stop (dd -8.40% from peak 17.98) | days_held=  6 | pnl= +2.68% | price=   16.47 | bar=  25
+[BT EXIT] stop_loss (-5.46%) | days_held=  3 | pnl= -5.46% | price=   17.78 | bar=  43
+[BT EXIT] stop_loss (-5.76%) | days_held=  7 | pnl= -5.76% | price=   13.08 | bar=  59
+[BT EXIT] stop_loss (-7.17%) | days_held=  3 | pnl= -7.17% | price=   15.04 | bar=  51
+[BT EXIT] trailing_stop (dd -8.40% from peak 17.98) | days_held=  9 | pnl= +9.03% | price=   16.47 | bar=  25
+[BT EXIT] stop_loss (-8.60%) | days_held= 22 | pnl= -8.60% | price=   16.20 | bar=  48
+[BT EXIT] stop_loss (-9.90%) | days_held=  2 | pnl= -9.90% | price=   13.88 | bar=  52
+[BT EXIT] stop_loss (-5.76%) | days_held=  7 | pnl= -5.76% | price=   13.08 | bar=  59
+[BT EXIT] stop_loss (-6.14%) | days_held=  3 | pnl= -6.14% | price=   13.08 | bar=  59
+[BT EXIT] trailing_stop (dd -8.40% from peak 17.98) | days_held=  6 | pnl= +2.68% | price=   16.47 | bar=  25
+[BT EXIT] stop_loss (-15.15%) | days_held= 25 | pnl=-15.15% | price=   15.04 | bar=  51
+[BT EXIT] stop_loss (-8.58%) | days_held=  2 | pnl= -8.58% | price=   12.03 | bar=  14
+[BT EXIT] trailing_stop (dd -8.09% from peak 16.61) | days_held= 22 | pnl=+25.61% | price=   15.26 | bar=  45
+[BT EXIT] stop_loss (-5.53%) | days_held=  4 | pnl= -5.53% | price=   15.93 | bar=  55
+[BT EXIT] stop_loss (-6.20%) | days_held=  2 | pnl= -6.20% | price=   16.90 | bar=  62
+[BT EXIT] trailing_stop (dd -8.09% from peak 16.61) | days_held= 29 | pnl=+32.20% | price=   15.26 | bar=  45
+[BT EXIT] stop_loss (-6.70%) | days_held=  3 | pnl= -6.70% | price=   15.93 | bar=  55
+[BT EXIT] stop_loss (-16.10%) | days_held= 19 | pnl=-16.10% | price=   11.19 | bar=  19
+[BT EXIT] trailing_stop (dd -8.09% from peak 16.61) | days_held= 26 | pnl=+36.43% | price=   15.26 | bar=  45
+[BT EXIT] trailing_stop (dd -10.08% from peak 22.89) | days_held= 29 | pnl=+32.17% | price=   20.59 | bar=  43
+[BT EXIT] trailing_stop (dd -10.08% from peak 22.89) | days_held= 21 | pnl=+15.79% | price=   20.59 | bar=  43
+[BT EXIT] trailing_stop (dd -10.08% from peak 22.89) | days_held= 26 | pnl=+25.10% | price=   20.59 | bar=  43
+[BT EXIT] time_exit (60 days held) | days_held= 60 | pnl=+61.31% | price=   42.56 | bar=  61
+[BT EXIT] trailing_stop (dd -8.44% from peak 47.35) | days_held= 28 | pnl= +2.31% | price=   43.35 | bar=  39
+[BT EXIT] stop_loss (-6.52%) | days_held= 18 | pnl= -6.52% | price=   43.77 | bar=  60
+[BT EXIT] trailing_stop (dd -8.46% from peak 49.20) | days_held= 22 | pnl= +6.18% | price=   45.04 | bar=  56
+[BT EXIT] stop_loss (-6.71%) | days_held=  3 | pnl= -6.71% | price=   44.17 | bar=  21
+[BT EXIT] stop_loss (-6.84%) | days_held= 11 | pnl= -6.84% | price=   42.42 | bar=  34
+[BT EXIT] trailing_stop (dd -8.46% from peak 49.20) | days_held= 19 | pnl= +3.27% | price=   45.04 | bar=  56
+[BT EXIT] trailing_stop (dd -8.46% from peak 49.20) | days_held= 20 | pnl=+10.59% | price=   45.04 | bar=  56
+[BT EXIT] stop_loss (-5.04%) | days_held= 21 | pnl= -5.04% | price=   40.21 | bar=  26
+[BT EXIT] trailing_stop (dd -9.72% from peak 50.26) | days_held= 23 | pnl=+11.60% | price=   45.37 | bar=  52
+[BT EXIT] trailing_stop (dd -9.72% from peak 50.26) | days_held= 26 | pnl=+12.86% | price=   45.37 | bar=  52
+[BT EXIT] stop_loss (-6.16%) | days_held=  3 | pnl= -6.16% | price=   40.21 | bar=  26
+[BT EXIT] trailing_stop (dd -9.72% from peak 50.26) | days_held= 24 | pnl=+10.57% | price=   45.37 | bar=  52
+[BT EXIT] trailing_stop (dd -8.70% from peak 73.69) | days_held= 35 | pnl=+36.25% | price=   67.28 | bar=  42
+[BT EXIT] trailing_stop (dd -8.70% from peak 73.69) | days_held= 25 | pnl=+19.67% | price=   67.28 | bar=  42
+[BT EXIT] stop_loss (-5.13%) | days_held=  6 | pnl= -5.13% | price=   89.20 | bar=   7
+[BT EXIT] stop_loss (-5.35%) | days_held=  3 | pnl= -5.35% | price=   82.80 | bar=  28
+[BT EXIT] stop_loss (-12.83%) | days_held=  3 | pnl=-12.83% | price=   75.98 | bar=  20
+[BT EXIT] stop_loss (-16.66%) | days_held= 20 | pnl=-16.66% | price=   75.98 | bar=  20
+[BT EXIT] stop_loss (-8.02%) | days_held=  9 | pnl= -8.02% | price=  117.66 | bar=  17
+[BT EXIT] trailing_stop (dd -8.18% from peak 129.64) | days_held= 13 | pnl= +2.78% | price=  119.04 | bar=  49
+[BT EXIT] trailing_stop (dd -8.33% from peak 116.70) | days_held=  3 | pnl= +3.41% | price=  106.97 | bar=  29
+[BT EXIT] stop_loss (-9.21%) | days_held=  4 | pnl= -9.21% | price=  103.44 | bar=  26
+[BT EXIT] trailing_stop (dd -8.33% from peak 116.70) | days_held=  3 | pnl= +3.41% | price=  106.97 | bar=  29
+[BT EXIT] stop_loss (-7.52%) | days_held=  2 | pnl= -7.52% | price=  113.93 | bar=  22
+[BT EXIT] stop_loss (-7.61%) | days_held=  3 | pnl= -7.61% | price=  103.44 | bar=  26
+[BT EXIT] stop_loss (-6.67%) | days_held=  1 | pnl= -6.67% | price=  108.91 | bar=  28
+[BT EXIT] trailing_stop (dd -9.55% from peak 129.64) | days_held= 18 | pnl=+17.06% | price=  117.27 | bar=  48
+[BT EXIT] trailing_stop (dd -9.55% from peak 129.64) | days_held= 25 | pnl= +4.73% | price=  117.27 | bar=  48
+[BT EXIT] trailing_stop (dd -8.64% from peak 148.48) | days_held= 45 | pnl=+17.00% | price=  135.66 | bar=  46
+[BT EXIT] stop_loss (-5.01%) | days_held= 44 | pnl= -5.01% | price=  128.57 | bar=  62
+[BT EXIT] stop_loss (-5.88%) | days_held=  9 | pnl= -5.88% | price=  131.66 | bar=  60
+[BT EXIT] trailing_stop (dd -8.64% from peak 148.48) | days_held= 46 | pnl=+17.26% | price=  135.66 | bar=  46
+[BT EXIT] stop_loss (-12.09%) | days_held= 22 | pnl=-12.09% | price=  118.11 | bar=  23
+[BT EXIT] stop_loss (-5.20%) | days_held= 10 | pnl= -5.20% | price=  126.30 | bar=  43
+[BT EXIT] trailing_stop (dd -9.62% from peak 139.74) | days_held= 20 | pnl= +6.93% | price=  126.30 | bar=  43
+[BT EXIT] stop_loss (-13.08%) | days_held=  7 | pnl=-13.08% | price=  118.11 | bar=  23
+[BT EXIT] stop_loss (-6.92%) | days_held=  3 | pnl= -6.92% | price=  119.76 | bar=  27
+[BT EXIT] trailing_stop (dd -9.62% from peak 139.74) | days_held= 14 | pnl= +6.73% | price=  126.30 | bar=  43
+[BT EXIT] stop_loss (-8.69%) | days_held=  1 | pnl= -8.69% | price=  113.76 | bar=  47
+[BT EXIT] stop_loss (-5.74%) | days_held=  1 | pnl= -5.74% | price=  110.28 | bar=  50
+[BT EXIT] stop_loss (-5.07%) | days_held=  1 | pnl= -5.07% | price=  106.70 | bar=  52
+[BT EXIT] stop_loss (-19.48%) | days_held=  3 | pnl=-19.48% | price=  118.11 | bar=  23
+[BT EXIT] trailing_stop (dd -9.62% from peak 139.74) | days_held= 20 | pnl= +6.93% | price=  126.30 | bar=  43
+[BT EXIT] stop_loss (-5.81%) | days_held=  3 | pnl= -5.81% | price=  104.23 | bar=  16
+[BT EXIT] stop_loss (-15.65%) | days_held=  7 | pnl=-15.65% | price=  101.54 | bar=   7
+[BT EXIT] trailing_stop (dd -8.61% from peak 114.04) | days_held=  9 | pnl= +2.64% | price=  104.23 | bar=  16
+[BT EXIT] trailing_stop (dd -8.81% from peak 182.71) | days_held= 49 | pnl= +7.74% | price=  166.61 | bar=  50
+[BT EXIT] trailing_stop (dd -9.16% from peak 206.55) | days_held= 30 | pnl= +5.85% | price=  187.63 | bar=  31
+[BT EXIT] stop_loss (-5.68%) | days_held=  4 | pnl= -5.68% | price=  174.61 | bar=  56
+[BT EXIT] trailing_stop (dd -9.16% from peak 206.55) | days_held= 14 | pnl= +2.65% | price=  187.63 | bar=  31
+[BT EXIT] stop_loss (-6.12%) | days_held=  3 | pnl= -6.12% | price=  186.41 | bar=  36
+[BT EXIT] stop_loss (-5.10%) | days_held=  6 | pnl= -5.10% | price=  176.58 | bar=  46
+[BT EXIT] stop_loss (-5.68%) | days_held=  4 | pnl= -5.68% | price=  174.61 | bar=  56
+[BT EXIT] trailing_stop (dd -9.16% from peak 206.55) | days_held= 10 | pnl= +3.25% | price=  187.63 | bar=  31
+[BT EXIT] stop_loss (-6.54%) | days_held= 15 | pnl= -6.54% | price=  177.65 | bar=  17
+[BT EXIT] stop_loss (-7.18%) | days_held=  8 | pnl= -7.18% | price=  173.78 | bar=  28
+[BT EXIT] stop_loss (-6.02%) | days_held= 12 | pnl= -6.02% | price=  176.78 | bar=  44
+[BT EXIT] trailing_stop (dd -9.07% from peak 195.10) | days_held= 21 | pnl= +2.08% | price=  177.40 | bar=  49
+[BT EXIT] stop_loss (-6.24%) | days_held= 11 | pnl= -6.24% | price=  171.48 | bar=  29
+[BT EXIT] stop_loss (-6.85%) | days_held= 29 | pnl= -6.85% | price=  172.31 | bar=  59
+[BT EXIT] stop_loss (-6.53%) | days_held=  8 | pnl= -6.53% | price=  172.31 | bar=  59
+[BT EXIT] trailing_stop (dd -8.38% from peak 216.12) | days_held= 21 | pnl=+12.92% | price=  198.00 | bar=  25
+[BT EXIT] stop_loss (-6.43%) | days_held= 18 | pnl= -6.43% | price=  204.87 | bar=  49
+[BT EXIT] trailing_stop (dd -8.66% from peak 235.20) | days_held= 22 | pnl= +6.34% | price=  214.84 | bar=  40
+[BT EXIT] stop_loss (-8.48%) | days_held=  4 | pnl= -8.48% | price=  204.87 | bar=  49
+[BT EXIT] stop_loss (-5.98%) | days_held= 11 | pnl= -5.98% | price=  195.52 | bar=  62
+[BT EXIT] stop_loss (-5.84%) | days_held=  5 | pnl= -5.84% | price=  199.82 | bar=  60
+[BT EXIT] trailing_stop (dd -8.38% from peak 216.12) | days_held= 25 | pnl=+15.89% | price=  198.00 | bar=  25
+[BT EXIT] trailing_stop (dd -8.66% from peak 235.20) | days_held= 15 | pnl= +8.51% | price=  214.84 | bar=  40
+[BT EXIT] trailing_stop (dd -8.32% from peak 230.10) | days_held= 53 | pnl= +8.32% | price=  210.96 | bar=  54
+[BT EXIT] stop_loss (-5.20%) | days_held=  4 | pnl= -5.20% | price=  196.29 | bar=  20
+[BT EXIT] trailing_stop (dd -8.32% from peak 230.10) | days_held= 31 | pnl= +8.28% | price=  210.96 | bar=  54
+[BT EXIT] trailing_stop (dd -8.32% from peak 230.10) | days_held= 35 | pnl= +2.11% | price=  210.96 | bar=  54

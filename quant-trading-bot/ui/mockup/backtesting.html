@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuantBot — Backtesting</title>
+    <link rel="stylesheet" href="assets/styles.css">
+    <script src="assets/charts.js" defer></script>
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <span class="logo">📊 QuantBot</span>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <span class="nav-icon">📊</span>
+                <span>Dashboard</span>
+            </li>
+            <li class="nav-item">
+                <span class="nav-icon">🧩</span>
+                <span>Strategies</span>
+            </li>
+            <li class="nav-item">
+                <span class="nav-icon">🛡️</span>
+                <span>Risk</span>
+            </li>
+            <li class="nav-item active">
+                <span class="nav-icon">🔬</span>
+                <span>Backtesting</span>
+            </li>
+            <li class="nav-item">
+                <span class="nav-icon">⚙️</span>
+                <span>Admin</span>
+            </li>
+        </ul>
+        <div class="sidebar-footer">
+            <span class="version">v1.0</span>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <h1>🔬 Backtesting & Validation</h1>
+            <div class="top-bar-actions">
+                <input type="text" value="NVDA" class="input-text small">
+            </div>
+        </header>
+
+        <!-- Validation Settings -->
+        <section class="section">
+            <h2>⚙️ Validation Settings</h2>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-label">Walk-Forward</div>
+                    <div class="metric-value">ON</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Train/Test</div>
+                    <div class="metric-value">252/63 bars</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">MC Simulations</div>
+                    <div class="metric-value">10,000</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Walk-Forward Section -->
+        <section class="section">
+            <h2>📋 Walk-Forward Summary</h2>
+            <div class="json-output">
+                <pre>{
+  "total_folds": 17,
+  "profitable_folds": 11,
+  "loss_folds": 6,
+  "win_rate": 64.7,
+  "avg_return_pct": 3.2,
+  "std_return_pct": 8.7,
+  "max_consecutive_losses": 2,
+  "p_value": 0.03
+}</pre>
+            </div>
+        </section>
+
+        <!-- Walk-Forward Chart -->
+        <section class="chart-section">
+            <h2>📊 Walk-Forward Fold Returns</h2>
+            <div class="chart-placeholder" id="wf-chart">
+                <div class="chart-overlay">
+                    <span>📈 Plotly Bar Chart: Fold Returns</span>
+                    <span>17 folds across walk-forward validation</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Monte Carlo Section -->
+        <section class="section">
+            <h2>🎲 Monte Carlo Robustness</h2>
+            <div class="json-output">
+                <pre>{
+  "simulations": 10000,
+  "paths": [/* ... */],
+  "mean_final_value": 132450.75,
+  "median_final_value": 128900.00,
+  "std_final_value": 45670.25,
+  "percentile_5": 67320.50,
+  "percentile_95": 201890.00,
+  "prob_of_loss": 8.3,
+  "expected_return_pct": 32.5
+}</pre>
+            </div>
+        </section>
+
+        <!-- Monte Carlo Chart -->
+        <section class="chart-section">
+            <h2>🎯 Monte Carlo Distribution</h2>
+            <div class="chart-placeholder" id="mc-chart">
+                <div class="chart-overlay">
+                    <span>📊 Plotly Histogram: Final Portfolio Values</span>
+                    <span>10,000 simulated paths over 63 bars</span>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

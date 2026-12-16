@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuantBot — Admin Settings</title>
+    <link rel="stylesheet" href="assets/styles.css">
+    <script src="assets/charts.js" defer></script>
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <span class="logo">📊 QuantBot</span>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <span class="nav-icon">📊</span>
+                <span>Dashboard</span>
+            </li>
+            <li class="nav-item">
+                <span class="nav-icon">🧩</span>
+                <span>Strategies</span>
+            </li>
+            <li class="nav-item">
+                <span class="nav-icon">🛡️</span>
+                <span>Risk</span>
+            </li>
+            <li class="nav-item">
+                <span class="nav-icon">🔬</span>
+                <span>Backtesting</span>
+            </li>
+            <li class="nav-item active">
+                <span class="nav-icon">⚙️</span>
+                <span>Admin</span>
+            </li>
+        </ul>
+        <div class="sidebar-footer">
+            <span class="version">v1.0</span>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <h1>⚙️ Admin Settings</h1>
+        </header>
+
+        <!-- Warning Banner -->
+        <div class="warning-banner">
+            <span class="warning-icon">⚠️</span>
+            <strong>WARNING:</strong> Changing configuration values can significantly affect trading behavior, risk exposure, and performance. Changes are saved to config/settings.py and take effect on next run. Always backtest before applying live changes.
+        </div>
+
+        <form id="admin-form">
+            <!-- Section 1: API & Symbol -->
+            <details class="config-section" open>
+                <summary>1️⃣ API & Symbol</summary>
+                <div class="config-grid">
+                    <div class="config-field">
+                        <label>ALPHAVANTAGE_API_KEY</label>
+                        <input type="password" value="●●●●●●●●●●" class="input-text">
+                    </div>
+                    <div class="config-field">
+                        <label>ALPACA_API_KEY</label>
+                        <input type="password" value="●●●●●●●●●●" class="input-text">
+                    </div>
+                    <div class="config-field">
+                        <label>ALPACA_SECRET_KEY</label>
+                        <input type="password" value="●●●●●●●●●●" class="input-text">
+                    </div>
+                    <div class="config-field">
+                        <label>SYMBOL</label>
+                        <input type="text" value="NVDA" class="input-text">
+                    </div>
+                    <div class="config-field">
+                        <label>STRATEGY</label>
+                        <select class="input-select">
+                            <option value="">(empty = use ensemble)</option>
+                            <option value="sma">sma</option>
+                            <option value="rsi">rsi</option>
+                            <option value="macd">macd</option>
+                            <option value="bollinger">bollinger</option>
+                            <option value="stochastic">stochastic</option>
+                        </select>
+                    </div>
+                    <div class="config-field">
+                        <label>ASK_SAME_DAY_CONFIRM</label>
+                        <div class="checkbox-wrapper">
+                            <input type="checkbox" checked>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <!-- Section 2: Strategy Params -->
+            <details class="config-section" open>
+                <summary>2️⃣ Strategy Parameters</summary>
+                <div class="config-grid">
+                    <div class="config-field">
+                        <label>SHORT_WINDOW (integer)</label>
+                        <input type="number" value="20" class="input-text">
+                    </div>
+                    <div class="config-field">
+                        <label>LONG_WINDOW (integer)</label>
+                        <input type="number" value="50" class="input-text">
+                    </div>
+                    <div class="config-field">
+                        <label>RSI_PERIOD (integer)</label>
+                        <input type="number" value="14" class="input-text">
+                    </div>
+                    <div class="config-field">
+                        <label>RSI_OVERSOLD</label>
+                        <input type="number" value="30" class="input-text">
+                    </div>
+                    <div class="config-field">
+                        <label>RSI_OVERBOUGHT</label>
+                        <input type="number" value="70" class="input-text">
+                    </div>
+                    <div class="config-field">
+                        <label>MACD_FAST</label>
+                        <input type="number" value="12" class="input-text">
+                    </div>
+                    <div class="config-field">
+                        <label>MACD_SLOW</label>
+                        <input type="number" value="26" class="input-text">
+                    </div>
+                    <div class="config-field">
+                        <label>MACD_SIGNAL</label>
+                        <input type="number" value="9" class="input-text">
+                    </div>
+                    <div class="config-field">
+                        <label>BB_PERIOD</label>
+                        <input type="number" value="20" class="input-text">
+                    </div>
+                    <div class="config-field">
+                        <label>BB_STD (float)</label>
+                        <input type="number" value="2.0" step="0.1" class="input-text">
+                    </div>
+                    <div class="config-field">
+                        <label>STOCH_K</label>
+                        <input type="number" value="14" class="input-text">
+                    </div>
+                    <div class="config-field">
+                        <label>STOCH_D</label>
+                        <input type="number" value="3" class="input-text">
+                    </div>
+                </div>
+            </details>
+
+            <!-- Section 3: Filters -->
+            <details class="config-section">
+                <summary>3️⃣ Filters</summary>
+                <div class="config-grid">
+                    <div class="config-field">
+                        <label>ADX_PERIOD (integer)</label>
+                        <input type="number" value="14" class="input-text">
+                    </div>
+                    <div class="config-field">
+                        <label>ADX_THRESHOLD (integer)</label>
+                        <input type="number" value="28" class="input-text">
+                    </div>
+                    <div class="config-field">
+                        <label>OBV_MA_PERIOD (integer)</label>
+                        <input type="number" value="5" class="input-text">
+                    </div>
+                    <div class="config-field">
+                        <label>USE_ADX_FILTER</label>
+                        <div class="checkbox-wrapper">
+                            <input type="checkbox" checked>
+                        </div>
+                    </div>
+                    <div class="config-field">
+                        <label>USE_OBV_FILTER</label>
+                        <div class="checkbox-wrapper">
+                            <input type="checkbox" checked>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <!-- Section 4: Capital & Risk -->
+            <details class="config-section">
+                <summary>4️⃣ Capital & Risk</summary>
+                <div class="config-grid">
+                    <div class="config-field">
+                        <label>INITIAL_CAPITAL (integer)</label>
+                        <input type="number" value="100000" class="input-text">
+                    </div>
+                    <div class="config-field">
+                        <label>VAR_CONFIDENCE (fraction)</label>
+                        <input type="range" min="0" max="1" step="0.01" value="0.95" class="slider">
+                        <span class="slider-value">0.95</span>
+                    </div>
+                    <div class="config-field">
+                        <label>VAR_LOOKBACK_DAYS (integer)</label>
+                        <input type="number" value="60" class="input-text">
+                    </div>
+                    <div class="config-field">
+                        <label>CVAR_TAIL_PCT (fraction)</label>
+                        <input type="range" min="0" max="1" step="0.001" value="0.02" class="slider">
+                        <span class="slider-value">0.02</span>
+                    </div>
+                    <div class="config-field">
+                        <label>MAX_POSITION_PCT (fraction)</label>
+                        <input type="range" min="0" max="1" step="0.01" value="0.1" class="slider">
+                        <span class="slider-value">0.1</span>
+                    </div>
+                    <div class="config-field">
+                        <label>MAX_RISK_PER_TRADE_PCT (fraction)</label>
+                        <input type="range" min="0" max="1" step="0.01" value="0.02" class="slider">
+                        <span class="slider-value">0.02</span>
+                    </div>
+                    <div class="config-field">
+                        <label>VAR_METHOD</label>
+                        <select class="input-select">
+                            <option value="auto">auto</option>
+                            <option value="historical">historical</option>
+                            <option value="parametric">parametric</option>
+                            <option value="cornish_fisher">cornish_fisher</option>
+                        </select>
+                    </div>
+                </div>
+            </details>
+
+            <!-- Section 5: MOO3 GP Engine -->
+            <details class="config-section">
+                <summary>🔟 MOO3 GP Engine</summary>
+                <div class="config-grid">
+                    <div class="config-field">
+                        <label>USE_MOO3_PLUGIN</label>
+                        <div class="checkbox-wrapper">
+                            <input type="checkbox" checked>
+                        </div>
+                    </div>
+                    <div class="config-field">
+                        <label>MOO3_POP_SIZE (integer)</label>
+                        <input type="number" value="50" class="input-text">
+                    </div>
+                    <div class="config-field">
+                        <label>MOO3_N_GENS (integer)</label>
+                        <input type="number" value="50" class="input-text">
+                    </div>
+                    <div class="config-field">
+                        <label>MOO3_TOURNAMENT (integer)</label>
+                        <input type="number" value="3" class="input-text">
+                    </div>
+                    <div class="config-field">
+                        <label>MOO3_P_CROSSOVER (fraction)</label>
+                        <input type="range" min="0" max="1" step="0.05" value="0.8" class="slider">
+                        <span class="slider-value">0.8</span>
+                    </div>
+                    <div class="config-field">
+                        <label>MOO3_P_MUTATION (fraction)</label>
+                        <input type="range" min="0" max="1" step="0.05" value="0.1" class="slider">
+                        <span class="slider-value">0.1</span>
+                    </div>
+                    <div class="config-field">
+                        <label>MOO3_MAX_DEPTH (integer)</label>
+                        <input type="number" value="5" class="input-text">
+                    </div>
+                    <div class="config-field">
+                        <label>MOO3_PLUGIN_WEIGHT (float)</label>
+                        <input type="number" value="2.5" step="0.1" class="input-text">
+                    </div>
+                </div>
+            </details>
+
+            <!-- Section 6: Circuit Breakers -->
+            <details class="config-section">
+                <summary>1️⃣1️⃣ Circuit Breakers & Stops</summary>
+                <div class="config-grid">
+                    <div class="config-field">
+                        <label>MAX_PORTFOLIO_DRAWDOWN_PCT (fraction)</label>
+                        <input type="range" min="0" max="1" step="0.01" value="0.2" class="slider">
+                        <span class="slider-value">0.2</span>
+                    </div>
+                    <div class="config-field">
+                        <label>DAILY_LOSS_LIMIT_PCT (fraction)</label>
+                        <input type="range" min="0" max="1" step="0.01" value="0.05" class="slider">
+                        <span class="slider-value">0.05</span>
+                    </div>
+                    <div class="config-field">
+                        <label>USE_STOP_LOSS</label>
+                        <div class="checkbox-wrapper">
+                            <input type="checkbox" checked>
+                        </div>
+                    </div>
+                    <div class="config-field">
+                        <label>STOP_LOSS_PCT (fraction)</label>
+                        <input type="range" min="0" max="1" step="0.01" value="0.05" class="slider">
+                        <span class="slider-value">0.05</span>
+                    </div>
+                    <div class="config-field">
+                        <label>USE_TAKE_PROFIT</label>
+                        <div class="checkbox-wrapper">
+                            <input type="checkbox" checked>
+                        </div>
+                    </div>
+                    <div class="config-field">
+                        <label>TAKE_PROFIT_PCT (fraction)</label>
+                        <input type="range" min="0" max="1" step="0.01" value="0.08" class="slider">
+                        <span class="slider-value">0.08</span>
+                    </div>
+                </div>
+            </details>
+
+            <!-- Save Button -->
+            <div class="save-section">
+                <button type="button" class="btn btn-save" onclick="showConfirmDialog()">💾 Save Changes to settings.py</button>
+                <div id="confirm-dialog" class="confirm-dialog hidden">
+                    <div class="confirm-content">
+                        <h3>⚠️ Confirm Save</h3>
+                        <p>Type <strong>CONFIRM</strong> to proceed with saving configuration changes:</p>
+                        <input type="text" id="confirm-input" class="input-text">
+                        <div class="confirm-actions">
+                            <button type="button" class="btn btn-secondary" onclick="hideConfirmDialog()">Cancel</button>
+                            <button type="button" class="btn btn-save" onclick="confirmSave()">Confirm & Save</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </main>
+
+    <script>
+        function showConfirmDialog() {
+            document.getElementById('confirm-dialog').classList.remove('hidden');
+        }
+        function hideConfirmDialog() {
+            document.getElementById('confirm-dialog').classList.add('hidden');
+        }
+        function confirmSave() {
+            const val = document.getElementById('confirm-input').value.trim().toUpperCase();
+            if (val === 'CONFIRM') {
+                alert('✅ Configuration saved successfully!');
+                hideConfirmDialog();
+            } else {
+                alert('⚠️ Confirmation word did not match. Changes NOT saved.');
+            }
+        }
+        
+        // Update slider value displays
+        document.querySelectorAll('.slider').forEach(slider => {
+            slider.addEventListener('input', function() {
+                const valueSpan = this.nextElementSibling;
+                if (valueSpan && valueSpan.classList.contains('slider-value')) {
+                    valueSpan.textContent = slider.value;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
