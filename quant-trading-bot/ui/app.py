@@ -324,7 +324,8 @@ def page_dashboard():
                 for ticker in tickers:
                     if ticker not in st.session_state.watchlist:
                         st.session_state.watchlist.append(ticker)
-                st.session_state.watchlist = st.session_state.watchlist[-5:]  # Max 5 tickers
+                # No limit - allow all tickers
+                # st.session_state.watchlist = st.session_state.watchlist[-5:]  # Max 5 tickers
                 # Clear cache for new tickers
                 st.rerun()
     
