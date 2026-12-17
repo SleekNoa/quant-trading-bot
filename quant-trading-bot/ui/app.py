@@ -303,6 +303,37 @@ def page_dashboard():
     else:
         st.info("Alpaca API keys not configured — showing simulated data only.")
 
+    # ── Paper Trading Status ──
+    from config.runtime import load_runtime_config
+    from config.settings import SHORT_WINDOW, LONG_WINDOW
+    runtime = load_runtime_config()
+    
+    st.markdown("---")
+    st.subheader("💰 Paper Trading Status")
+    col1, col2, col3 = st.columns(3)
+    col1.metric("Execution Mode", "ENABLED" if runtime.execution_enabled else "DISABLED")
+    col2.metric("Approved Strategies", ", ".join(runtime.approved_strategies) if runtime.approved_strategies else "None")
+    col3.metric("Paper Trading", "Active" if runtime.paper_trading else "Inactive")
+    
+    # ── Strategy Weights Display ──
+    st.markdown("---")
+    st.subheader("⚖️ Strategy Weights & SMA Parameters")
+    
+    weights_data = [
+        {"Strategy": "MACD", "Base Weight": 1.0, "Trending Mult": 1.5, "Ranging Mult": 0.7},
+        {"Strategy": "RSI", "Base Weight": 1.0, "Trending Mult": 0.7, "Ranging Mult": 1.5},
+        {"Strategy": "Bollinger", "Base Weight": 1.0, "Trending Mult": 0.7, "Ranging Mult": 1.5},
+        {"Strategy": "Stochastic", "Base Weight": 1.0, "Trending Mult": 0.8, "Ranging Mult": 1.3},
+        {"Strategy": "SMA", "Base Weight": 0.8, "Trending Mult": 1.3, "Ranging Mult": 0.6},
+        {"Strategy": "OBV", "Base Weight": 0.8, "Trending Mult": 1.3, "Ranging Mult": 0.6},
+        {"Strategy": "DirectionalChange", "Base Weight": 1.0, "Trending Mult": 2.0, "Ranging Mult": 0.8},
+    ]
+    weights_df = pd.DataFrame(weights_data)
+    st.dataframe(weights_df, width='stretch', hide_index=True)
+    
+    st.markdown(f"**SMA Parameters:** Short={SHORT_WINDOW}, Long={LONG_WINDOW} (20/50 crossover)")
+    st.markdown(f"**Decision Thresholds:** BUY ≥ 1.5, SELL ≤ -1.5")
+
     # ── Multi-Ticker Manager ──
     st.markdown("---")
     st.subheader("📈 Ticker Watchlist")
@@ -396,6 +427,39 @@ def page_dashboard():
         st.markdown("---")
         selected_ticker = st.selectbox("🔍 Select ticker for detailed analysis:", st.session_state.watchlist)
         _render_single_ticker_dashboard(selected_ticker, account)
+
+    # ── Paper Trading Tracker ──
+    st.markdown("---")
+    st.subheader("📝 Paper Trading Tracker")
+    
+    if account and account.get("equity"):
+        st.info("Paper trading is active. Decisions with BUY signals above the threshold are candidates for tracking.")
+        # Show any positions from Alpaca
+        try:
+            from execution.broker import get_position
+            positions_info = []
+            for sym in st.session_state.watchlist[:5]:  # Check first 5 tickers
+                try:
+                    pos = get_position(sym)
+                    if pos and pos.get("qty", 0) > 0:
+                        positions_info.append({
+                            "Ticker": sym,
+                            "Qty": pos.get("qty", 0),
+                            "Entry Price": f"${pos.get('avg_entry_price', 0):.2f}",
+                            "Market Value": f"${pos.get('market_value', 0):,.2f}",
+                            "Unrealized P&L": f"${pos.get('unrealized_pl', 0):+,.2f}",
+                        })
+                except Exception:
+                    pass
+            if positions_info:
+                st.markdown("**Current Positions:**")
+                st.dataframe(pd.DataFrame(positions_info), width='stretch', hide_index=True)
+            else:
+                st.markdown("*No open positions detected.*")
+        except Exception as e:
+            st.caption(f"Position check unavailable: {e}")
+    else:
+        st.markdown("Configure Alpaca API keys to enable paper trading tracking.")
 
 
 # ══════════════════════════════════════════════════════════════════════
